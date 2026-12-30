@@ -1,0 +1,806 @@
+% Complete source. Run pdflatex twice more if cross-references change.
+\documentclass[11pt,a4paper]{article}
+\usepackage{pairs}
+\newcommand{\shorttitle}{Four qubits and the asymptotic ancilla count}
+\hypersetup{pdftitle={Four-qubit universality and the sharp ancilla count for photonic pair sources},
+  pdfsubject={Weighted perfect matchings, state preparation and ancillary vertices}}
+\newcommand{\anc}{\kappa_d(n)}
+\newcommand{\qu}{\mathcal Q}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\ts}{^{\mathsf T}}
+\newcommand{\GitK}{https://github.com/Quantum-Research-Center/quantumexperiments/blob/4511b306936d345babe1363aa0d7850719d12ec3}
+\begin{document}
+\opening{Quantum state preparation\enspace /\enspace Perfect matchings}
+{Four-qubit universality and the sharp\\ancilla count for photonic pair sources}
+\begin{summary}
+A graph of photon-pair sources produces a tensor by summing over perfect
+matchings. We determine how many additional vertices suffice to produce
+every tensor of a given format, to leading order. For $n\ge3$ sites with
+$d\ge2$ levels each, the worst-case number is
+$(\sqrt2+o(1))d^{n/2}$ as $d^n\to\infty$, uniformly in $n$ and $d$.
+This attains the parameter-counting lower bound of Kumar, Srinivasan,
+Rithish and Ramadas and improves their upper constant $3/2$.
+We use a rectangular array of four registers. Two signs separate the two
+orders of each pair of labels, so no positive fraction of the available
+directions is lost. We also prove that every four-qubit state can be
+made without additional vertices. A local inverse for normalized
+hafnian minors gives a second family requiring none, namely every
+superposition of zero, one and two excitations on any even number of qubits.
+\end{summary}
+
+\section{The question and the answers}\label{sec:intro}
+With four detectors there are just three ways to pair them. If the
+two ends of each source carry a qubit, the most general output has the form
+\begin{equation}\label{eq:four}
+ E_{12}E_{34}+E_{13}E_{24}+E_{14}E_{23}.
+\end{equation}
+Each factor is an arbitrary two-qubit tensor. Products place the factors
+in the indicated slots. Can the sum equal \emph{every} four-qubit tensor?
+A full-rank Jacobian at a generic input would leave exceptional tensors
+undecided. We give a construction that includes the exceptional cases.
+
+For many sites the obstacle is different. The number of amplitudes grows
+exponentially, while a graph on the sites has only a quadratic number of
+edge weights. Extra vertices supply more weights. Each such vertex is
+required to participate in the matching and has just one accepted output
+label. We call it an \emph{ancilla}. How efficiently can the new weights
+encode the requested amplitudes?
+
+\paragraph{The model.}
+A system vertex $v$ carries $V_v=\CC^d$ with a specified basis. At an
+ancilla take $V_v=\CC$. Each unordered pair $u,v$ of distinct vertices
+carries an arbitrary tensor $E_{uv}\in V_u\otimes V_v$. A missing edge
+means the zero tensor. A graph on $n$ system vertices and $k$ ancillas
+has output
+\begin{equation}\label{eq:map}
+ \Phi(E)=\sum_{\pi}\prod_{\{u,v\}\in\pi}E_{uv}
+ \ \in\ \bigotimes_{v=1}^n V_v ,
+\end{equation}
+where $\pi$ ranges over the perfect matchings of all $n+k$ vertices.
+We may give different system vertices different dimensions. Multiplying
+every edge at a single vertex by a scalar scales the output by that scalar.
+Applying a linear map to the corresponding end of every incident edge
+applies that map to the output. We use both facts repeatedly.
+
+Let $\anc$ be the least $k$ for which \eqref{eq:map} reaches every
+tensor. Necessarily $n+k$ is even. The definition is equivalent for pure
+states up to nonzero scale. It also covers taking an outcome of separate
+local projections on extra photons, since a local covector can be applied
+to the end of each incident edge. Joint entangled projections are outside
+the model. We impose no lower bound on success probability.
+
+\begin{theorem}\label{thm:main}
+For $n\ge3,\ d\ge2$ and $D=d^n$,
+\[
+ \sqrt{2D}-nd\ \le\ \anc\ \le\ \sqrt{2D}+O(D^{9/20}),
+\]
+with an absolute implied constant. In particular
+$\anc/d^{n/2}\to\sqrt2$ as $d^n\to\infty$. At four qubits,
+$\kappa_2(4)=0$.
+\end{theorem}
+
+\begin{theorem}\label{thm:quadratic}
+For every even $n\ge4$, arbitrary complex $a,y_i,b_{ij}$ give a
+realizable tensor with no ancillas,
+\begin{equation}\label{eq:quadratic}
+ a\ket{\varnothing}+\sum_i y_i\ket{i}+\sum_{i<j}b_{ij}\ket{ij}.
+\end{equation}
+The indices give the positions of all the ones. Only edges incident to
+two specified vertices need any entries other than $00$. Real data admit
+real tables. We can also prescribe the total squared norm in weight three,
+keeping \eqref{eq:quadratic} as the low-weight part and all higher weights zero.
+\end{theorem}
+
+\paragraph{Precedents and dependencies.}
+Krenn, Gu and Zeilinger~\cite{kgz} developed the matching model for
+postselected photon pairs. Gu, Chen, Zeilinger and Krenn~\cite{gc}
+constructed W and Dicke states. Equation~\eqref{eq:quadratic} allows
+unrelated amplitudes on every pair, together with arbitrary terms of
+smaller weight. Our proof for four qubits uses the orthogonal geometry
+of two-qubit tensors familiar from the study of local equivalence
+\cite{vddv}. We include the linear algebra, so a classification of orbits
+is unnecessary.
+
+Our immediate starting point for the ancilla count is the publicly
+available manuscript of Kumar, Srinivasan, Rithish and Ramadas
+\cite{ksrr}, hereafter KSRR. They prove the counting lower bound and
+an upper bound with constant $3/2$. They also establish generic
+four-qubit realizability without ancillas and an upper bound of two
+ancillas for arbitrary four-qubit tensors. Their open problems 1 and 3
+ask for the limiting constant and, among the small cases, the answer
+at four qubits. We refer throughout to the revision specified in
+\cite{ksrr}.
+
+Sections~\ref{sec:minor} and~\ref{sec:four} treat the two results without
+ancillas. For the asymptotic bound, we use KSRR's regular-zero construction,
+including the paired vertices, correction edges, auxiliary hubs and
+label encoding. Section~\ref{sec:engine} gives the parts we need with
+proofs. Our new step is the array of dimensions $(a,a,a,2a)$ in
+Section~\ref{sec:rect}. It lets the products of any two principal groups
+fill \emph{both} orders of the corresponding cell. Section~\ref{sec:encode}
+gives the rounding and the reduction to arbitrary $n,d$. The proofs
+require no computational assumptions.
+
+\section{A local inverse for the two-excitation amplitudes}\label{sec:minor}
+
+Write the ket of a set of sites as the square-free monomial in variables
+$z_i$ with those indices. An edge $ij$ is a bilinear table written
+$A+Bz_i+Cz_j+Dz_i z_j$. The one-excitation term of a graph can be adjusted
+by controlling which edge supplies the unique one. To assign the two
+excitations separately we need control of a whole array of matching sums.
+
+\subsection{Normalized deletion ratios}
+Take two distinguished sites $R,S$. On the remaining even set $I$, put
+only $00$ entries, with symmetric zero-diagonal matrix $A$. Its hafnian
+$H(A)=\sum_\pi\prod_{ij\in\pi}A_{ij}$ includes the convention $H(\varnothing)=1$.
+When $H(A)\ne0$, put
+\[
+ G_{ij}(A)=\frac{H(A_{\widehat i\widehat j})}{H(A)}
+          =\frac{\partial\log H(A)}{\partial A_{ij}},\qquad G_{ii}=0 .
+\]
+Here and below each unordered edge is one variable. A hat deletes a site.
+
+\begin{lemma}\label{lem:minor}
+Let $P$ be the adjacency matrix of any perfect matching on $I$ and denote
+the partner of $i$ by $\bar i$. Then $G(P)=P$, and
+\begin{equation}\label{eq:jac}
+ (DG(P)X)_{ij}=
+ \begin{cases}
+  -X_{ij},&j=\bar i,\\
+  X_{\bar i\bar j},&j\ne\bar i .
+ \end{cases}
+\end{equation}
+Thus $G$ has an analytic local inverse at $P$, also over the reals.
+\end{lemma}
+
+\begin{proof}
+At $P$ the denominator has value one and differential
+$\sum_{e\in P} X_e$. Deleting a matched pair removes just the summand
+$X_{ij}$ from this differential, with numerator still one.
+Deleting two nonpartners leaves their partners unmatched. The numerator
+vanishes and the only single edge change that contributes connects those
+two partners. This proves~\eqref{eq:jac}. The indicated signed permutation
+squares to the identity. Apply the inverse function theorem.
+\end{proof}
+
+\subsection{Encoding an arbitrary array}
+Number the matched pairs $(i_l,j_l)$, $1\le l\le |I|/2$.
+For a small $\eps>0$ put
+\begin{equation}\label{eq:beta}
+ \beta_{i_l}=l,\quad \beta_{j_l}=-l+\eps b_{i_lj_l},\qquad
+ C_{ij}=\begin{cases}
+  1,&j=\bar i,\\
+  \eps b_{ij}/(\beta_i+\beta_j),&j\notin\{i,\bar i\}.
+ \end{cases}
+\end{equation}
+Set $C_{ii}=0$. The denominators on distinct pairs tend to nonzero
+integers. On a matched pair we never divide, even if $b_{ij}=0$.
+Consequently $C\to P$, each $\beta_i$ is nonzero for small $\eps$,
+and
+\begin{equation}\label{eq:encode-b}
+ C_{ij}(\beta_i+\beta_j)=\eps b_{ij}\qquad(i\ne j).
+\end{equation}
+The near cancellation on matched pairs lets all entries of the desired
+array be small at once. By Lemma~\ref{lem:minor} we may choose $A$ near
+$P$ with $G(A)=C$. Both $C$ and $A$ are invertible there, and $H(A)\ne0$.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+  dot/.style={circle,draw=ink,fill=white,inner sep=0pt,minimum size=5.4mm,font=\small},
+  root/.style={dot,fill=mist,draw=sea,thick},
+  use/.style={line width=1.25pt,draw=sea},idle/.style={line width=.9pt,draw=dimtext},
+  rem/.style={line width=1pt,draw=ember,dashed}]
+  \foreach \s/\title in {0/{One pair uses both sites},7.9/{Two different partners}} {
+    \begin{scope}[xshift=\s cm]
+    \node[font=\small\sffamily\bfseries,text=ink] at (3,2.47){\title};
+    \draw[fill=pale,draw=linegrey,rounded corners=3pt] (0.25,-.45) rectangle (5.75,.55);
+    \ifdim\s pt=0pt
+      \draw[use](1.5,1.55)--(4.5,1.55);
+      \draw[idle](.8,0)--(2,0) (4,0)--(5.2,0);
+    \else
+      \draw[use](1.5,1.55)--(.8,0) (4.5,1.55)--(5.2,0);
+      \draw[rem](2,0)--(4,0);
+    \fi
+    \node[root] at (1.5,1.55){$R$};
+    \node[root] at (4.5,1.55){$S$};
+    \foreach \x/\lab in {.8/i,2/\bar i,4/\bar j,5.2/j}
+       \node[dot] at (\x,0){$\lab$};
+    \end{scope}
+  }
+  \node[font=\small] at (3,-.86){$H(A)\,E_{RS}$};
+  \node[font=\small] at (10.9,-.86){$H(A_{\widehat i\widehat j})\,E_{Ri}E_{Sj}$};
+\end{tikzpicture}
+\caption{The two contributions to the matching sum. The shaded vertices
+carry scalar edges. At the reference matching, deleting two nonpartners
+leaves exactly one edge to repair at first order (dashed).}
+\label{fig:repair}
+\end{figure}
+
+\subsection{The remaining entries}
+Take
+\[
+ E_{Ri}=u_i+r_i z_R+\beta_i z_i+\ell_i z_Rz_i,
+ \qquad E_{Si}=s_i z_S+z_i \qquad (i\in I).
+\]
+Separate the matchings that pair $R$ with $S$ from the others
+(Figure~\ref{fig:repair}). The resulting identity is
+\begin{equation}\label{eq:stars}
+ \frac{\Phi(E)}{H(A)}
+ =E_{RS}+\sum_{\substack{i,j\in I\\i\ne j}}
+    C_{ij}(u_i+r_i z_R+\beta_i z_i+\ell_i z_Rz_i)(s_j z_S+z_j).
+\end{equation}
+The sum is ordered. Start with $\ell=0$. By~\eqref{eq:encode-b}, the
+coefficient of $z_i z_j$ for $i,j\in I$ is $\eps b_{ij}$. For the
+coefficients of $z_i,z_Rz_i,z_Sz_i$, respectively, solve
+\[
+ (Cu)_i=\eps y_i,\qquad (Cr)_i=\eps b_{Ri},\qquad
+ (Cs)_i=\eps b_{Si}/\beta_i .
+\]
+The four remaining coefficients require just
+\[
+ E_{RS}=\eps a+\eps y_Rz_R+
+      (\eps y_S-u\ts Cs)z_S+(\eps b_{RS}-r\ts Cs)z_Rz_S .
+\]
+The transpose here involves no conjugation. This completes the low-weight
+part of~\eqref{eq:stars}.
+
+For a prescribed squared norm $q\ge0$ of the weight-three component,
+choose one $i\in I$ and leave every other $\ell_j$ zero. The new monomials
+all contain $z_Rz_i$. Their third factor is $z_S$ with coefficient
+$\ell_i(Cs)_i$, or $z_j$ with coefficient $\ell_i C_{ij}$. Thus take
+\[
+ \ell_i=\frac{\eps\sqrt q}
+ {\sqrt{\abs{(Cs)_i}^2+\sum_{j\ne i}\abs{C_{ij}}^2}} .
+\]
+The denominator is at least one. No heavier word occurs. Finally, multiply
+every table at $R$ by $1/(\eps H(A))$. This proves
+Theorem~\ref{thm:quadratic}. For $|I|=2$ it suffices to take $A=P$, since
+there are no unmatched pairs in~\eqref{eq:beta}.
+
+\begin{corollary}\label{cor:probe}
+For even $n\ge4$, any pure $n$-qubit state has a normalized pair-source
+representative with the same complex overlap with every single-excitation
+target after every one-site unitary. One graph works for all these tests.
+\end{corollary}
+\begin{proof}
+Preserve the input amplitudes through weight two and use its remaining
+mass as $q$. The adjoint of a one-site unitary applied to a
+single-excitation target has support in weights zero, one and two.
+\end{proof}
+The tests include arbitrary weighted W states. The source strength can
+change substantially in this replacement. In particular, the corollary
+gives no upper bound for the efficiency of an exact W source.
+
+\section{All four-qubit tensors}\label{sec:four}
+
+We prove the finite claim of Theorem~\ref{thm:main}. Edge tables absorb
+arbitrary invertible changes of basis at the vertices. Put
+$W=\CC^2\otimes\CC^2$ and identify $W$ with $2$ by $2$ matrices. Use the
+symmetric \emph{bilinear} form
+\[
+ g(x,y)=x_{00}y_{11}+x_{11}y_{00}-x_{01}y_{10}-x_{10}y_{01}.
+\]
+Then $g(x,x)=2\det x$. A nonzero isotropic vector, meaning $g(x,x)=0$,
+is exactly a product vector. For $x=u\otimes v$ nonzero, the vectors
+$u'\otimes v+u\otimes v'$ fill the three-dimensional hyperplane
+$x^\perp$. This follows by differentiating the determinant and counting
+dimensions.
+
+Group the first two and last two slots. Write the four-qubit tensor as
+$\sum_l a_l\otimes b_l$ and define
+\[
+ T v=\sum_l g(b_l,v)a_l,\qquad T^\#u=\sum_l g(a_l,u)b_l,\qquad
+ L=T^\#T .
+\]
+The two copies of $W$ are paired with their own forms $g$.
+Self-adjointness below refers to these forms.
+
+\subsection{A repeated eigenvalue gives a product singularity}
+If $L$ has a repeated eigenvalue $\lambda$, it has a nonzero isotropic
+eigenvector $v$ for $\lambda$. Indeed, a complex eigenspace of dimension
+at least two contains such a vector, since a homogeneous quadratic on
+a complex plane has a nontrivial zero. A one-dimensional eigenspace at
+a multiple root has a Jordan chain and we may take
+$v=(L-\lambda I)w$ with $(L-\lambda I)v=0$. Self-adjointness gives
+$g(v,v)=0$.
+
+We claim there is a nonzero isotropic $u$ on the left with
+\begin{equation}\label{eq:incidence}
+ Tv\in\CC u,\qquad T^\#u\in\CC v .
+\end{equation}
+If $Tv\ne0$, take $u=Tv$ and use $g(u,u)=g(v,Lv)=0$.
+If $Tv=0$ and $\dim\ker T\ge2$, then $\ker T^\#$ also has dimension at
+least two and contains such a $u$. In the remaining case $\ker T=\CC v$.
+Isotropy gives $v\in(\ker T)^\perp=\operatorname{im} T^\#$. The preimage
+of $\CC v$ under $T^\#$ has dimension two, and we choose a nonzero
+isotropic vector in that preimage. This proves~\eqref{eq:incidence}
+even for a defective zero eigenvalue.
+
+Factor $u$ and $v$ into their two one-site factors. The scalar
+$g(u,Tv)$ vanishes, as does its first variation in each of the four
+factors, by~\eqref{eq:incidence} and the description of $u^\perp,v^\perp$.
+The form $g$ is the product of the alternating area forms on the two
+one-site spaces. Choose a local basis with each of the four factors as
+its first vector. Pairing with that vector extracts the coefficient of
+the second basis vector, up to a nonzero scalar. Thus vanishing of the
+scalar and its first variations kills the coefficient of $1111$ and
+each word of weight three. The tensor is now of the form
+\eqref{eq:quadratic}, so Theorem~\ref{thm:quadratic} applies. Inverting
+the local basis changes completes this case.
+
+\subsection{A simple spectrum gives three rank-one rectangles}
+Suppose $L$ has four distinct eigenvalues. Its eigenvectors form a
+$g$-orthogonal basis, none isotropic by nondegeneracy. Normalize them
+to $g(v_i,v_i)=1$. For a nonzero eigenvalue set
+$u_i=Tv_i/\sqrt{\lambda_i}$. These $u_i$ are orthonormal for $g$.
+If one eigenvalue is zero, $\det L=0$ implies $\ker T\ne0$, hence
+$T$ kills the corresponding eigenvector. Complete the other three
+$u_i$ by a unit vector. The original tensor is
+$\sum_i\sqrt{\lambda_i}\,u_i\otimes v_i$.
+
+On each side we may map this orthonormal basis to the ordered basis
+\begin{equation}\label{eq:bell}
+ \frac{1}{\sqrt2}
+ \left(\ket{00}+\ket{11},\
+ \ii(\ket{00}-\ket{11}),\
+ \ii(\ket{01}+\ket{10}),\
+ \ket{01}-\ket{10}\right).
+\end{equation}
+To justify that this keeps realizability, any $g$-isometry preserves the
+cone of rank-one matrices. Its two families of maximal linear subspaces
+fix the first or the second factor line. Indeed two products with both
+factor lines different sum to rank two. The families are preserved or
+interchanged, by their intersection dimensions. After a possible swap
+and local basis changes the isometry therefore sends each basis product
+to a scalar $c_{ij}$ times itself. The image of the all-ones matrix has
+rank one, so $c_{00}c_{11}=c_{01}c_{10}$, and the scalars factor.
+All these operations are local maps or permutations of sites.
+
+Expanding the paired vectors in~\eqref{eq:bell} leaves just the eight
+even words. Each complementary pair has equal amplitudes. By flipping
+an even set of bits we may arrange a nonzero coefficient $a$ at $0000$
+and $1111$. Write $b,c,d$ for the other three pair amplitudes, in the
+order of the three partitions in~\eqref{eq:four}. For each partition
+use only the $00$ and $11$ entries of its two edge tables. The required
+outer product in those two coordinates is
+\[
+ \begin{pmatrix} x_i&b_i\\ b_i&y_i\end{pmatrix},
+ \qquad (b_1,b_2,b_3)=(b,c,d).
+\]
+Thus we need $x_i y_i=b_i^2$ and $\sum x_i=\sum y_i=a$.
+Every matrix of rank at most one factors, including the zero matrix.
+
+If at most one $b_i$ is nonzero, arrange $c=d=0$. Use
+$(x_1,y_1)=(b,b)$ and the two pairs $(a-b,0),(0,a-b)$.
+Otherwise arrange $bc\ne0$. Choose $x_3y_3=d^2$ with
+$A=a-x_3\ne0,\ B=a-y_3\ne0$. For $d=0$ take both zero, and otherwise
+only finitely many choices of $x_3$ are excluded. Take a root $x$ of
+\[
+ Bx^2+(c^2-b^2-AB)x+Ab^2=0 .
+\]
+The polynomial takes values $Ab^2$ and $Ac^2$ at $0,A$, respectively.
+Hence we may use $(x_1,x_2)=(x,A-x)$ and
+$(y_1,y_2)=(b^2/x,c^2/(A-x))$. The equation is exactly the remaining
+sum constraint. This works also for a double root. The three outer
+products furnish~\eqref{eq:four}, proving $\kappa_2(4)=0$.
+
+\section{A graph whose differential generates products}\label{sec:engine}
+
+We turn to large systems. The lower bound follows from the count in
+KSRR~\cite[Sec.~5]{ksrr}. With $k$ ancillas the number of complex parameters is
+\[
+ d^2\binom n2+dnk+\binom k2 < (dn+k)^2/2 .
+\]
+A polynomial map onto $\CC^D$ needs at least $D$ parameters, by algebraic
+dependence. This proves the stated lower bound. For $n\ge3$,
+$nd=nD^{1/n}=o(\sqrt D)$ uniformly, since $n\le\log_2 D$.
+
+For the other direction we will exhibit a zero of~\eqref{eq:map} at
+which its differential is onto. Restrict to as many coordinates as
+there are outputs, selecting an invertible minor. The inverse function
+theorem then puts a neighborhood of zero in the image. Rescaling one
+vertex gives the whole space. This is the regular-zero criterion of
+KSRR~\cite[Sec.~7]{ksrr}. We restate their graph construction as a product
+lemma so the change in dimension and the count can be checked separately.
+
+\subsection{A product lemma for four system vertices}
+Use four sites of arbitrary finite dimensions. We multiply vectors
+in distinct sites by tensor product, and put any product with a
+repeated site equal to zero. In more detail the algebra has one summand
+$\bigotimes_{v\in J}V_v$ for each subset $J$ of the sites, with scalar
+unit for $J=\varnothing$. Multiplication is commutative. Call the number
+of occupied sites the degree.
+
+Form $g$ groups, each consisting of a list of pairs $(l_c,l_b)$ of
+degree-one elements, that is, sums of vectors on single sites. Let
+$P_0$ be the total number of listed pairs. Each pair supplies two
+degree-two elements
+\begin{equation}\label{eq:rho}
+ \rho_c=-l_b^2,\qquad \rho_b=-2l_c l_b .
+\end{equation}
+
+\begin{lemma}[KSRR product construction]\label{lem:products}
+Let $h\ge\max(4,g)$ be even. There is a graph with four system sites
+and $2P_0+2g+h$ ancillas which has zero output and whose differential
+contains every product $\rho_u\rho_v$ from different groups.
+In particular, if these products span the degree-four space, the graph
+format reaches every tensor on the four sites.
+\end{lemma}
+
+\begin{proof}
+Add $h$ one-dimensional vertices, called hubs, with variables
+$y_0,\ldots,y_{h-1}$ that square to zero, and assign a different hub
+to each group. The complete graph on the hubs has edge weights one
+except that $y_0y_1$ has weight $-(h-2)$. Its matching sum is
+$(h-1)!!-(h-1)(h-3)!!=0$. Delete two distinct hubs. The sum becomes
+$(h-3)!!$ if at least one endpoint of the exceptional edge was deleted,
+and $-2(h-5)!!$ otherwise, with $(-1)!!=1$. Both are nonzero.
+
+For every listed pair in group $p$, add vertices $c,b$ with connecting
+edge one. Route the remaining edges from $c$ and $b$ to the ends
+specified by
+\[
+ L_c=l_c+y_p,\qquad L_b=l_b .
+\]
+The components of these degree-one elements are exactly the edge
+weights to the system sites and hubs. Add one spare pair in each group,
+with $l_c=l_b=0$. Finally put direct correction edges on the system
+sites and hubs with sum $-\sum_i X_i$, where $X_i=L_cL_b$ for pair
+$i$. There is at most one hub in each $X_i$, so this does not change
+the hub graph. If several contributions use the same coordinates we add
+their weights.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+ b/.style={draw=ink,fill=pale,rectangle,minimum size=6.3mm,inner sep=1pt},
+ group/.style={draw=linegrey,fill=mist,rounded corners=3pt},
+ link/.style={draw=ink,line width=.8pt},
+ tr/.style={draw=sea,line width=1pt},
+ note/.style={font=\footnotesize\sffamily,text=dimtext,align=center}]
+ \draw[group] (0,.3) rectangle (6.55,3.35);
+ \draw[group] (8,.3) rectangle (14.55,3.35);
+ \foreach \s/\g in {0/p,8/q}{
+   \begin{scope}[xshift=\s cm]
+   \node[note,anchor=west] at (.15,3.03){group $\g$};
+   \node[b] (c\g) at (2,2.18){$c_{\g}$};
+   \node[b] (b\g) at (4.3,2.18){$b_{\g}$};
+   \node[b,fill=white] (hub\g) at (3.15,4.05){$y_{\g}$};
+   \draw[link] (hub\g)--(c\g) (c\g)--node[above,font=\small]{$1$}(b\g);
+   \node (ll\g) at (1.15,.85){$l_c$};
+   \node (rr\g) at (5.15,.85){$l_b$};
+   \draw[tr] (c\g)--(ll\g) (b\g)--(rr\g);
+   \node[note] at (3.15,-.04){components on the four system sites};
+   \end{scope}}
+ \draw[link] (hubp)--node[above,note]{hub graph}(hubq);
+ \draw[ember,very thick,dashed] (bp)--node[above,font=\small]{$\delta E_{b_p c_q}$}(cq);
+\end{tikzpicture}
+\caption{Two listed pairs from different groups. Varying the dashed
+edge gives the matching sum after removing its endpoints. Each group
+also has a spare pair. The correction edges, which cancel the degree-two
+part before differentiation, are omitted.}
+\label{fig:hubs}
+\end{figure}
+
+A pair can close internally or use both its outside connections.
+Consequently its factor is $1+X_i$. For a sum $E$ of direct edges the
+contribution of all disjoint selections is $\exp(E)$, since the
+factorial removes the orders and repeated sites give zero. Apart from
+the hub edges the combined contribution is therefore
+\[
+ F=\prod_i (1+X_i)\exp(-X_i)
+   =1-\tfrac12\sum_i X_i^2 .
+\]
+Indeed $X_i^3=0$ since only four sites and one hub occur in $X_i$.
+Each $X_i^2$ uses at least three system sites, so two such squares
+multiply to zero. To cover all four system sites, a term of $F$ must
+use no hub, leaving a vanishing hub matching sum. This proves zero output.
+
+Differentiating in the weight of an edge between two distinct pairs
+deletes its two endpoints (Figure~\ref{fig:hubs}). At a deleted $c$ we
+must multiply $F$ by $L_b/(1+X_i)$, and at a deleted $b$ by
+$L_c/(1+X_i)$. For a $b$ deletion subtract also the deletion factor
+$y_p$ of the spare $b$ in the same group. Products of these adjusted
+factors for different groups are available by taking linear combinations
+of at most four edge derivatives. All other graph entries, including
+the correction edges, stay fixed during differentiation.
+
+An adjusted factor without its hub has system degree at least one.
+Its terms containing its hub have system degree at least two, and the
+degree-two coefficient of $y_p$ is precisely~\eqref{eq:rho}, by expanding
+$(1+X_i)^{-1}$. In the product of two adjusted factors the nonconstant
+part of $F$ cannot contribute, as that would require at least five
+system sites. With neither hub present the hub sum vanishes, and with
+just one present the remaining number of hubs is odd. Using both hubs
+therefore leaves exactly $\rho_u\rho_v$ times the nonzero matching sum
+on the remaining hubs. The vertex count includes two per listed pair,
+two per spare and $h$ hubs.
+\end{proof}
+
+\section{Two signs fill both orders of a cell}\label{sec:rect}
+
+\begin{proposition}\label{prop:rect}
+Let $a\ge2$ be even. Four sites of dimensions $a,a,a,2a$ can realize
+every tensor using $2a^2+5a+4$ ancillas.
+\end{proposition}
+
+Here the output dimension is $2a^4$. Thus $2a^2$ is exactly the square
+root of twice that dimension. The factor two at the fourth site will
+be used to distinguish the two orders of the first and third labels.
+
+\subsection{The lists of pairs}
+Index the four bases by
+\[
+ A_p,\qquad U_j,\qquad B_q,\qquad V_{k,t}
+ \qquad(p,j,q,k\in\Z/a\Z,\quad t\in\{0,1\}).
+\]
+Take representatives $0,\ldots,a-1$ for ordering and parity. Write
+$\sigma_t=(-1)^t$ and choose distinct positive $c_p$, for example $p+1$.
+Define
+\[
+ X_{p,t}=\sigma_t A_p+B_p,\qquad
+ W_{p,j,t}=c_p U_j+V_{j+p,t}.
+\]
+In group $p$ use the following pair for every even $j$ and both values
+of $t$:
+\begin{equation}\label{eq:list}
+ l_b=X_{p,t}+W_{p,j,t},\qquad l_c=W_{p,j+1,t}.
+\end{equation}
+After dividing the two outputs of~\eqref{eq:rho} by $-2$, the group
+provides one element $D_{p,j,t}$ for each $j,t$,
+\[
+ D_{p,j,t}=
+ \begin{cases}
+  \tfrac12(X_{p,t}+W_{p,j,t})^2,&j\text{ even},\\
+  W_{p,j,t}(X_{p,t}+W_{p,j-1,t}),&j\text{ odd}.
+ \end{cases}
+\]
+In both cases the part containing exactly one of the first and third
+sites is $X_{p,t}W_{p,j,t}$. Add a single extra group with $a$ pairs
+$l_b=A_p+B_p,\ l_c=0$. It gives every $A_p B_p$.
+
+There are $g=a+1$ groups and $P_0=a^2+a$ pairs. With $h=a+2$ the count
+in Lemma~\ref{lem:products} is $2a^2+5a+4$. It remains to show that
+the products from different groups span. Call the space with fixed
+first and third labels $p,q$ the cell $(p,q)$. It has dimension $2a^2$.
+
+\subsection{The diagonal cells}
+Multiply $A_x B_x$ from the extra group by all $D_{p,j,t}$. Only the
+part supported on the second and fourth sites survives. Up to the
+nonzero factor $c_p$ this part is
+\[
+ \begin{cases}
+  U_j V_{j+p,t}, & j\text{ even},\\
+  U_j V_{j-1+p,t}+U_{j-1}V_{j+p,t},& j\text{ odd}.
+ \end{cases}
+\]
+The even rows are complete as $p,t$ vary. Removing the already available
+second term of each odd row gives every missing word. Hence every
+diagonal cell is complete.
+
+\subsection{An unordered pair of distinct labels}
+Fix $p<q$. Modulo the diagonal cells, $D_{p,j,t}D_{q,k,u}$ contributes
+exactly
+\begin{equation}\label{eq:mixed}
+ (\sigma_t A_pB_q+\sigma_u A_q B_p)
+ \bigl(c_p U_j V_{k+q,u}+c_q U_k V_{j+p,t}\bigr).
+\end{equation}
+Indeed a term with both first and third sites supplied by the same
+factor would be diagonal. The $4a^2$ available products have just the
+dimension of the two cells together.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+ \begin{scope}[shift={(.12,0)}]
+ \foreach \j in {0,...,4} {
+  \fill[mist] (.62*\j,2.48-.62*\j) rectangle ++(.62,.62);
+  \node[text=dimtext,font=\scriptsize] at (.31+.62*\j,3.4){\j};
+  \node[text=dimtext,font=\scriptsize] at (-.28,2.79-.62*\j){\j};
+ }
+ \fill[sea] (1.86,1.86) rectangle ++(.62,.62);
+ \fill[ember] (.62,.62) rectangle ++(.62,.62);
+ \draw[step=.62,draw=linegrey] (0,0) grid (3.1,3.1);
+ \draw[draw=ink] (0,0) rectangle (3.1,3.1);
+ \node[white] at (2.17,2.17){$x$};
+ \node[white] at (.93,.93){$y$};
+ \node[font=\footnotesize\sffamily,text=dimtext] at (1.55,-.35){labels at sites 1 and 3};
+ \end{scope}
+ \node[align=left,text=ink,anchor=west] at (4.4,2.75)
+    {\small\bfseries One unordered pair of labels};
+ \node[anchor=west,align=left] at (4.4,1.76)
+    {$\textcolor{sea}{x}=(p,q),\quad\textcolor{ember}{y}=(q,p)$\\[4pt]
+     $\sigma_t\,\textcolor{sea}{x}+\sigma_u\,\textcolor{ember}{y}$};
+ \node[anchor=west,align=left,font=\footnotesize\sffamily,text=dimtext] at (4.4,.43)
+    {Each of the two orders occurs with both signs.\\
+     The fourth label stores one sign at a time.};
+ \draw[draw=linegrey] (10.9,.1)--(10.9,3.02);
+ \node[align=center] at (12.94,1.62)
+    {$\begin{array}{c|rr} (t,u)&x&y\\ \hline
+       (0,0)&1&1\\(0,1)&1&-1\\(1,0)&-1&1\\(1,1)&-1&-1
+      \end{array}$};
+\end{tikzpicture}
+\caption{An off-diagonal cell and its transpose, shown in a portion of
+the label array. In each of the two terms in~\eqref{eq:mixed}, summing
+over the sign absent from the fourth label gives a two-point orthogonal
+transform.}
+\label{fig:signs}
+\end{figure}
+
+To check that none is lost, let a linear functional on these cells have
+coefficients $x_{i,l,v}$ and $y_{i,l,v}$ in the two orders, indexed by
+$U_i V_{l,v}$. If it annihilates~\eqref{eq:mixed}, then
+$c_p F+c_q G=0$ entrywise, where
+\begin{align*}
+ F_{jtku}&=\sigma_t x_{j,k+q,u}+\sigma_u y_{j,k+q,u},\\
+ G_{jtku}&=\sigma_t x_{k,j+p,t}+\sigma_u y_{k,j+p,t}.
+\end{align*}
+Sum $\abs F^2$ first over $t$ and $\abs G^2$ first over $u$.
+The cross terms cancel in each sum. The shifts by $p,q$ permute the
+remaining indices. Hence
+\[
+ \norm F_2^2=\norm G_2^2=2(\norm x_2^2+\norm y_2^2).
+\]
+Since $c_p\ne c_q$ are positive, the linear relation forces both sides
+to vanish. This proves spanning for the two cells and finishes the
+proof of Proposition~\ref{prop:rect}.
+
+The count of directions shows why the rectangular format matters.
+The products across the $a$ principal groups contribute exactly
+$4a^2\binom a2$ directions modulo the diagonal, with $2a^3$ more for
+the diagonal. Their sum is $2a^4$. In the equal-dimension construction
+of KSRR, one order of each pair of distinct labels required a separate
+group of quadratic size.
+
+\section{Encoding arbitrary system sizes}\label{sec:encode}
+
+We give the reduction to four registers explicitly, since rounding the
+sizes to powers of $d$ could change the constant. The devices for
+combining and splitting labels come from KSRR~\cite[Secs.~6--7]{ksrr}.
+
+\subsection{A four-terminal gate}
+Take four internal vertices with just two disjoint edges of weights
+$-1,+1$. Each of four specified outside vertices can connect to any
+one of the internal vertices with weight one. If an outside vertex is
+a system site the connection uses a specified basis label. Fix the set
+of outside vertices that connect into the gate and sum over its internal
+choices. For $0,1,2,3,4$ outside vertices the contributions are
+\[
+ -1,\quad 0,\quad 0,\quad 0,\quad 24 .
+\]
+Odd cases are impossible. With two, the two choices of internal edge
+have opposite weights and equal multiplicity. The gate thus uses all
+four terminals or none.
+
+A register is a family of ports with labels. After summing the internal
+configurations for a fixed system word, exactly one port is free to
+connect to the next layer. Its label is the value of the register.
+Initially a system vertex is a register with $d$ choices of label,
+implemented as the colours of the edges at that vertex. In later
+layers the ports are single-colour ancillary vertices.
+
+\paragraph{Joining two registers.}
+Give a layer one common ancilla $z$. For each pair of input labels
+provide a gate whose four outside vertices are the corresponding two
+inputs, $z$ and a new vertex $b$. Join $b$ to a new output port $c$ by
+an edge of weight one. The common $z$ has no other neighbors, so precisely
+one gate is active. The two inputs force its label pair. Every inactive
+$b$ uses its own $c$ and the active $c$ is free. This costs six vertices
+per label pair and one per layer.
+
+\paragraph{Splitting one label into two digits.}
+Use one gate per input label with terminals the input, a shared $z$,
+and two new vertices $b_1,b_2$. Each has its own output partner $c_1,c_2$.
+The active gate frees those two ports. Assign them the digits of that
+input. To merge duplicate ports with the same digit label, add a pair
+$f_l,g_l$ for each output label $l$ and join all corresponding $c$'s to
+$f_l$, with weight one. The unique free $c$ uses its $f_l$, leaving the
+appropriate $g_l$ free. All other $f_l$ use their own $g_l$. Each of
+the two output registers gets its own such pairs. This costs eight
+vertices per input, two per output label and one shared vertex.
+
+All the statements about free ports can be read by grouping perfect
+matchings according to the outside vertices used by each gate. No edge
+joins internal vertices of different gates. Thus the local sums multiply.
+In every surviving configuration each layer has one active gate, with
+the same factor $24$ and the same number of inactive factors $-1$,
+independently of the word. This proves the register rule by induction.
+At the final layer, replace a coloured end of an edge in the four-site
+construction by its corresponding port. When both ends are coloured do
+this at both ends. For each word the four free ports are then matched
+with each other or with the ancillary vertices exactly as in the
+four-site graph. This multiplies the four-site amplitude by a fixed
+nonzero scalar, which can be removed.
+
+\subsection{Sizes and rounding}
+If $3\le n\le5$, make one group per site. Otherwise make three groups
+as equal as possible. With $m_j$ sites and $D_j=d^{m_j}$ words in
+group $j$ we have
+\[
+ n/5\le m_j\le 3n/7,\qquad D^{1/5}\le D_j\le D^{3/7}.
+\]
+Indeed the largest ratio in the three-group case occurs at $n=7$.
+Use successive joins within each group to form one register for
+its word. The cost is $O(D_j)$ by summing the geometric series of
+partial word counts.
+
+Let $b_1$ be the smallest positive even integer with $2b_1^4\ge D_1$.
+For $j>1$ let $b_j=\lceil D_j^{1/4}\rceil$. Encode the first word by
+four digits of sizes $(b_1,b_1,b_1,2b_1)$, and each of the others by
+four digits of size $b_j$. Three splits per group suffice, first
+making two pairs of digits and then the individual digits. The
+total splitting cost is $O(\sum_j D_j)$. Combining like digits across
+groups yields four registers of sizes $a,a,a,2a$, with $a=\prod_j b_j$ even.
+The number of joining layers at this stage is bounded and their cost is
+$O(a)$. Unused strings of labels may be assigned amplitude zero.
+
+There are at most five factors and each rounding changes its factor by
+a relative $O(D_j^{-1/4})$. Thus
+\[
+ a=(D/2)^{1/4}(1+O(D^{-1/20})),\qquad
+ 2a^2+5a+4+O\Bigl(a+\sum_j D_j\Bigr)
+     =\sqrt{2D}+O(D^{9/20}).
+\]
+All constants are absolute. Applying Proposition~\ref{prop:rect} yields
+the upper bound and completes Theorem~\ref{thm:main}. The number of
+ancillas constructed automatically has the required parity. Each join
+and each split adds an odd number of vertices and changes the number of
+registers by one, leaving four registers before the even core is attached.
+
+\section{Checks and scope}\label{sec:checks}
+
+The \sourcefiles{} include two short programs. At $a=2$ the graph of
+Proposition~\ref{prop:rect} has 22 ancillas and four system sites. For
+each of its 32 output words, \texttt{checks/capacity.py} sums matchings
+by the recurrence that pairs the first remaining vertex with each possible
+partner. It checks a zero output and an integer derivative matrix of rank
+32, without using the product lemma to compute the amplitudes. The same
+program checks the two Gram matrices in the cell argument for five even
+sizes. The file \texttt{checks/qubits.py} verifies selected normalized
+minors and exact rational tables. It also tests the last quadratic in
+Section~\ref{sec:four} in the corresponding quotient algebra, including
+double roots. Its floating-point examples illustrate the local inverse.
+The proofs above do not rely on these tests.
+
+The leading constant describes the worst case, with no restriction on
+rates or on the dynamic range of the edges. The size of the neighborhood
+at a regular zero may matter greatly for a physical design. Neither the
+optimal lower-order term nor the exact ancillary cost for five or six
+qubits follows from the argument. For specific targets, the efficiency
+problem can be quite different. The companion paper~\cite{w} treats it
+for exact W states.
+
+\contributors
+
+\begin{thebibliography}{9}
+\small
+\bibitem{kgz}
+M. Krenn, X. Gu and A. Zeilinger.
+Quantum experiments and graphs. Multiparty states as coherent
+superpositions of perfect matchings.
+\emph{Phys. Rev. Lett.} \textbf{119}, 240403 (2017).
+\arxiv{1705.06646}.
+\bibitem{gc}
+X. Gu, L. Chen, A. Zeilinger and M. Krenn.
+Quantum experiments and graphs III. High-dimensional and multi-particle
+entanglement. \emph{Phys. Rev. A} \textbf{99}, 032338 (2019).
+\arxiv{1812.09558}.
+\bibitem{vddv}
+F. Verstraete, J. Dehaene, B. De Moor and H. Verschelde.
+Four qubits can be entangled in nine different ways.
+\emph{Phys. Rev. A} \textbf{65}, 052112 (2002).
+\arxiv{quant-ph/0109033}.
+\bibitem{ksrr}
+M. Kumar, S. Srinivasan, Rithish MR and Ramadas N.
+\emph{Universality of quantum graphs with ancillas}.
+Public manuscript, revision \texttt{4511b306} (30 December 2026).
+\href{\GitK/paper/ancilla.tex}{Source},
+\href{\GitK/paper/ancilla.pdf}{PDF},
+\href{\GitK/paper/ancilla.tex\#L964-L971}{open questions}.
+\bibitem{w}
+K. Wang and GPT-6.3 Astra (AI system).
+\paperref{w-state.pdf}{\emph{Optimal pair sources for exact W states}}{.}
+Companion preprint (2026).
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,1730 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{pairs}
+\newcommand{\shorttitle}{Optimal pair sources for exact W states}
+\hypersetup{pdftitle={Optimal pair sources for exact W states},
+ pdfsubject={A sharp hafnian response bound and a classification of equality}}
+\newcommand{\GitR}{https://github.com/rrajasek95/krenn-conjecture/blob/ae4d76b08a6d59c1f134de0b52bed2f44cb844b6}
+\newcommand{\Raj}[2]{\href{\GitR/notes/w-state-#1-2026-09-27.md}{#2}}
+\newcommand{\calA}{\mathcal A}
+\newcommand{\calB}{\mathcal B}
+\newcommand{\calM}{\mathcal M}
+\newcommand{\calV}{\mathcal V}
+\newcommand{\calP}{\mathcal P}
+\newcommand{\calX}{\mathcal X}
+\newcommand{\ddm}{\mathbin{\setminus}}
+\newcommand{\Rho}{\mathsf R}
+\newcommand{\Tco}{\mathsf T}
+\begin{document}
+\opening{Quantum optics\enspace /\enspace Extremal combinatorics}
+{Optimal pair sources for exact W states}
+
+\begin{summary}
+Can destructive interference improve the best known source for an exact
+W state? We answer this question for the perfect-matching model with
+arbitrary complex pair amplitudes and no auxiliary sites. For every even
+$n\ge4$, every optimizer singles out one site. Only pairs incident to
+this site can carry the excitation. We determine the sharp normalized
+rate and classify equality, allowing extra local colors. For $n\ge6$
+we prove a stronger inequality on the zero set of the hafnian. It
+bounds the sum of the reciprocals of the squared row norms of its
+gradient. The proof combines positive polynomial certificates, a
+four-site expansion and a concentration estimate for the leading
+singular direction. The finite checks use exact arithmetic. At four
+sites the scalar inequality fails. By keeping the higher excitation
+equations we obtain the optimum for every weighted target, including a
+discontinuity when one weight vanishes.
+\end{summary}
+
+\section{The rate and its optimizers}\label{sec:intro}
+
+A source connects $n=2m$ labeled sites in pairs. For each unordered pair
+$ij$ it assigns a complex tensor $E_{ij}$ in the product of their local
+spaces. In the perfect-matching model~\cite{kgz,gc}, the tensor of
+outputs and the total source strength are
+\begin{equation}\label{eq:H}
+ H=\sum_{\pi}\ \bigotimes_{ij\in\pi} E_{ij},
+ \qquad S=\sum_{i<j}\norm{E_{ij}}_F^2 .
+\end{equation}
+Here $\pi$ runs over the perfect matchings, and each product is reordered
+by site. Parallel amplitudes in the same cell of a pair are already
+combined. The local spaces have arbitrary finite dimensions and fixed
+orthonormal bases with two distinguished colors $a,b$. Write $\ket i$
+for the word with $b$ at $i$ and $a$ elsewhere, and put
+$W_n=\sum_i\ket i$. We require $H=\lambda W_n$, $\lambda\ne0$, including
+zero amplitude for \emph{every} other word. Following
+Rajasekaran~\cite{raj}, we optimize
+\[
+ R=\frac{\norm H^2}{S^m}.
+\]
+This scale-invariant rate compares coherent sources at fixed strength.
+It does not include detection losses or a model for higher emission
+orders. We use no ancillary sites or joint projections.
+
+Set $N=n-1$, $q=m-1$, $G=N^2+1$, and
+$B_n=(N!!)^2/(mN)^m$, where $N!!$ is the product of the odd integers through $N$.
+\begin{theorem}[Exact rate, computer-assisted]\label{thm:rate}
+For every even $n\ge4$, the maximum is
+\begin{equation}\label{eq:rate}
+ \boxed{\displaystyle R_{\max}=\frac{nB_n}{G}.}
+\end{equation}
+Choose a site $o$. Every optimizer has, up to the symmetries below, the form
+\begin{equation}\label{eq:source}
+ E_{ij}=\ket{aa}\quad(i,j\ne o),\qquad
+ E_{oi}=\frac{\ket{ba}+N\ket{ab}}{\sqrt G}\quad(i\ne o),
+\end{equation}
+where the first slot on a root edge belongs to $o$. The symmetries are
+relabeling the sites, multiplying all cells by a common nonzero scalar,
+and multiplying each $E_{ij}$ by $\zeta_i\zeta_j$ with $|\zeta_i|=1$.
+\end{theorem}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=.975cm,y=1cm, every node/.style={font=\small}]
+ \node[anchor=west,text=ink,font=\sffamily\small\bfseries] at (0,3.6)
+     {A\enspace Six sites};
+ \node[anchor=west,text=ink,font=\sffamily\small\bfseries] at (6.5,3.6)
+     {B\enspace Where can the excitation come from?};
+ \foreach \i in {1,...,5}{
+   \coordinate (P\i) at ({2.75+1.68*cos(90+72*(\i-1))},{1.38+1.54*sin(90+72*(\i-1))});
+ }
+ \coordinate (O) at (2.75,1.38);
+ \foreach \i in {1,...,4}{
+   \pgfmathtruncatemacro{\jzero}{\i+1}
+   \foreach \j in {\jzero,...,5}{\draw[sea!65,line width=.8pt] (P\i)--(P\j);}
+ }
+ \foreach \i in {1,...,5}{
+   \draw[white,line width=4pt] (O)--(P\i);
+   \draw[ember,line width=1.7pt] (O)--(P\i);
+   \node[circle,draw=sea,fill=white,inner sep=0pt,minimum size=5.6mm,
+    font=\sffamily\small,text=sea] at (P\i) {\i};
+ }
+ \node[circle,fill=ember,text=white,inner sep=0pt,minimum size=6.3mm] at (O) {$o$};
+ \draw[linegrey] (5.8,-.3)--(5.8,3.78);
+ \foreach \x/\lab in {6.6/word,9.2/partners,11.4/matchings,13.8/amplitude}
+   \node[anchor=west,font=\sffamily\footnotesize,text=dimtext] at (\x,2.92) {\lab};
+ \draw[linegrey] (6.55,2.62)--(15.7,2.62);
+ \node[anchor=west,text=ember] at (6.6,2.04) {root $o$};
+ \node[anchor=west,text=sea] at (6.6,1.08) {site $i\ne o$};
+ \foreach \x/\u/\v in {9.9/5/1,12.15/{5\cdot3}/{1\cdot3},14.6/{15/\sqrt{26}}/{15/\sqrt{26}}}{
+   \node at (\x,2.04) {$\u$};\node at (\x,1.08) {$\v$};
+ }
+ \draw[linegrey] (6.55,.54)--(15.7,.54);
+ \node[anchor=west,text=ink] at (6.6,.02) {$S=15\qquad R=6(15/\sqrt{26})^2/15^3=1/65$};
+\end{tikzpicture}
+\caption{The weighted graph of Gu et al.~\cite[Fig.~9]{gc} at the
+optimal scale of~\cite{raj}. Each matching uses one orange edge.
+The teal edges emit $aa$ with amplitude one. The orange edge excites
+the root with amplitude $1/\sqrt{26}$ or its partner with five times
+this amplitude. The partner counts compensate exactly.}
+\label{fig:star}
+\end{figure}
+
+Every matching in~\eqref{eq:source} contains one root edge, so every
+output has just one excitation. The root has $N$ possible partners.
+Every other site must pair with the root to be excited. The remaining
+sites have $(N-2)!!$ matchings in either case. Thus each desired
+amplitude is $N!!/\sqrt G$, every edge has norm one, and $S=mN$.
+Figure~\ref{fig:star} illustrates the count. The problem is to show that
+additional interfering paths cannot improve it.
+
+\paragraph{Prior work.}
+Gu et al.~\cite[Fig.~9]{gc} gave the graph and the $1:N$ amplitude
+ratio. Rajasekaran~\cite{raj} optimized its scale, proved optimality
+within the one-root class and for ground supports with no perfect
+matching, and studied local optimality. His upper bound $2B_n/n$ is within
+a factor of two. At six sites the gap was $[1/65,1/45]$. He also gave
+the response relaxation and singled out the six-site inequality
+in~\cite[Eq.~(5)]{response}. We prove the sharp unrestricted bound,
+including uniqueness, and the scalar assertion at every even size
+where it is valid. We do not assume sparsity, a partition, real
+amplitudes or an a priori bound on the rank of an edge. The question
+of which general tensors can be produced without controlling the rate
+is treated in a companion paper~\cite{capacity}.
+
+\paragraph{Guide to the proof.}
+The derivative of the hafnian measures how much a pair can contribute to
+a given word. A large total derivative helps, but a small row forces a
+high cost for the corresponding excitation. At a minimum, rescaling
+one site ties these two effects together. At large sizes a comparison
+on four-site sets forces one row to carry nearly all the derivative
+energy. A local estimate at that row then forces its ground entries to
+vanish \emph{exactly}. Table~\ref{tab:map} lists which parts need a computer.
+
+\begin{table}[h]
+\centering\small
+\caption{Proof dependencies after the common reduction in Section~\ref{sec:scalar}.}
+\label{tab:map}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Sites & Argument & Required computation\\\midrule
+$4$ & Full tensor, Section~\ref{sec:four} & None\\
+$6$ & Variance, Section~\ref{sec:six} & Two integer identities\\
+$8,10$ & Polynomial minorants, Section~\ref{sec:810} & One identity per size\\
+$12$--$100$ & Sections~\ref{sec:root}--\ref{sec:finite} & Rational interval bounds\\
+$\ge102$ & Sections~\ref{sec:root}--\ref{sec:spec} and \ref{sec:tail} & None\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{An inequality on the zero set of the hafnian}\label{sec:scalar}
+
+For a complex symmetric zero-diagonal matrix $D$, write
+\[
+ P(D)=\haf D=\sum_\pi\prod_{ij\in\pi}D_{ij},\qquad
+ C_{ij}=\partial_{ij}P=\haf D[\calV\ddm\{i,j\}].
+\]
+Here $\calV$ is the site set, brackets indicate principal submatrices,
+and differentiation uses one variable per \emph{unordered} pair. We put
+$C_{ii}=0$ and take the empty hafnian to be one. Define
+\begin{equation}\label{eq:coeff}
+ \begin{aligned}
+ \sigma&=\sum_{i<j}|D_{ij}|^2,& b_i&=\sum_j|D_{ij}|^2,\\
+ T&=\sum_{i<j}|C_{ij}|^2,& \rho_i&=\sum_j|C_{ij}|^2,
+ &\beta&=\sum_i1/\rho_i .
+ \end{aligned}
+\end{equation}
+We call $\rho_i$ the response of site $i$. Put
+\[
+ K=B_n\,\frac{m^m}{q^q}=\frac{N((N-2)!!)^2}{(Nq)^q}.
+\]
+
+\begin{theorem}[Reciprocal responses, computer-assisted]\label{thm:scalar}
+Let $n\ge6$ be even, $P(D)=0$, and $\rho_i>0$ for all $i$. Then
+\begin{equation}\label{eq:scalar}
+                  K\sigma^q\beta\ \ge\ G .
+\end{equation}
+Equality holds exactly when one row of $D$ vanishes and the remaining
+complete graph has $D_{ij}=c\zeta_i\zeta_j$ for some $c>0$ and unit
+complex numbers $\zeta_i$.
+\end{theorem}
+
+\subsection{Reduction and equality for the colored source}
+Take $D_{ij}$ to be the $aa$ entry of $E_{ij}$ and $X_{ij}$ its entry
+with $b$ at $i$ and $a$ at $j$. The ground word and single excitations
+give
+\[
+        P(D)=0,\qquad \sum_j X_{ij}C_{ij}=\lambda\quad(i\in\calV).
+\]
+In particular $\sigma,\rho_i>0$. Each row of $X$ uses its own cells.
+Cauchy's inequality and maximization in $|\lambda|^2$ yield
+\begin{equation}\label{eq:reduct}
+ S\ge\sigma+|\lambda|^2\beta,\qquad
+ R\le\frac{n|\lambda|^2}{(\sigma+|\lambda|^2\beta)^m}
+ \le\frac{nq^q}{m^m\sigma^q\beta}.
+\end{equation}
+Equality throughout requires and is implied by
+\begin{equation}\label{eq:xeq}
+ X_{ij}=\lambda\overline C_{ij}/\rho_i,\qquad
+ |\lambda|^2\beta=\sigma/q
+\end{equation}
+and zero entries outside $D,X$. This is the response relaxation
+of~\cite{response}. In general it need not suppress unwanted words.
+
+Theorem~\ref{thm:scalar} now gives~\eqref{eq:rate}. In its equality
+case use the symmetries to make the nonzero ground edges one. Then
+$\sigma=Nq$, the only nonzero $C_{ij}$ are $C_{oi}=(N-2)!!$, and
+\eqref{eq:xeq} gives $|\lambda|=N!!/\sqrt G$. The remaining phase at
+$o$ gives exactly~\eqref{eq:source}, which we checked directly.
+Conversely this ground matrix gives equality in~\eqref{eq:scalar}.
+
+At $n=4$ the three opposite pairs of ground edges may have respective
+weights $1,\omega,\omega^2$, where $\omega$ is a primitive cube root
+of unity. This example from~\cite{response} gives $P=0$, $\rho_i=3$,
+$\sigma=6$ and $K\sigma\beta=8<10$. Section~\ref{sec:four} returns
+to the missing equations.
+
+\subsection{Total response and rigidity}
+
+We record the scalar hafnian inequality of Roos~\cite[Theorem~2.3]{roos}
+and the equality property used in~\cite{rigid}. The proof below also
+gives a useful way to average functions of disjoint blocks.
+
+\begin{lemma}\label{lem:scalar}
+For $n=2m$ and scalar edge weights $Z$,
+\[
+ |\haf Z|^2\le B_n\left(\sum_{i<j}|Z_{ij}|^2\right)^m .
+\]
+For $n\ge6$, nonzero equality requires and suffices that
+$Z_{ij}=c\zeta_i\zeta_j$ with $c>0$ and $|\zeta_i|=1$.
+\end{lemma}
+\begin{proof}
+Take absolute values and maximize over nonnegative weights with sum
+of squares one. Fix $i,j$. Replace both $x_k=Z_{ik}$ and $y_k=Z_{jk}$
+by $z_k=((x_k^2+y_k^2)/2)^{1/2}$ for each $k\ne i,j$. The edge $ij$
+is unchanged. Terms with partners $k,l$ do not decrease in sum since
+$x_ky_l+y_kx_l\le2z_kz_l$. Thus a maximizer remains a maximizer.
+
+Until all weights are positive, one vertex touches a positive edge and
+a zero edge. Apply the operation to their other ends. The support grows
+strictly, so a positive maximizer is reached in finitely many steps.
+For $n\ge6$ every four-point complement in a positive maximizer has
+positive hafnian. Equality is therefore required for every pair $k,l$.
+Writing $a_k=x_k^2/(x_k^2+y_k^2)$, we get $a_k=1-a_l$. There are at
+least three external sites, so all $a_k=1/2$. All edges have equal
+weight. The same argument applies immediately before the last operation
+making the graph positive, since the complements are unchanged and all
+$z_k>0$. No zero edge could have been present. Evaluation gives $B_n$.
+For four sites just use $2xy\le x^2+y^2$ on each opposite pair. The
+two-site case is immediate.
+
+For complex equality every matching product has the same phase.
+Normalize moduli to one. Exchanging partners on four sites shows that
+all three products of opposite entries agree. With sites $0,1$ fixed,
+$Z_{1j}/Z_{0j}=c'$ is independent of $j\ne0,1$. Take
+$\zeta_0^2=Z_{01}/c'$ and $\zeta_j=Z_{0j}/\zeta_0$ for $j\ne0$.
+The four-site identities give the required factorization, which also
+suffices.
+\end{proof}
+
+From now until Section~\ref{sec:four}, assume $n\ge6$ and normalize
+$\sigma=1$ unless we explicitly restore homogeneity. The following
+estimate for the derivative at a zero is due to Rajasekaran~\cite{factor}. Define
+$U=\overline C/\sqrt T$. In the unordered edge inner product $D$ and
+$U$ are orthogonal by Euler's identity. The linear coefficient of
+$P(D+zU/\sqrt q)$ is $\sqrt{T/q}$. Averaging the squared modulus on
+$|z|=1$ and applying Lemma~\ref{lem:scalar} gives
+\begin{equation}\label{eq:upperT}
+ T/q\le \EE_{|z|=1}|P(D+zU/\sqrt q)|^2
+ \le B_n(1+1/q)^m=K/q .
+\end{equation}
+
+\begin{lemma}[An empty row suffices]\label{lem:empty}
+If $\beta\le G/K$ and $b_o=0$, then equality holds in
+Theorem~\ref{thm:scalar}, with root $o$.
+\end{lemma}
+\begin{proof}
+Only $C_{oi}$ can be nonzero. Thus $\rho_o=T$, the other responses
+sum to $T$, and $\beta\ge(1+N^2)/T$. By~\eqref{eq:upperT} we must have
+$T=K$. The continuous integrand attains its pointwise upper bound on
+the entire circle. Apply Lemma~\ref{lem:scalar} at $z=1$ and restrict
+to the sites other than $o$, where $U$ vanishes.
+\end{proof}
+
+\subsection{Rescaling one site}
+The minimum of $\beta$ on the unit ground sphere with $P=0$ is attained
+with positive responses. Indeed the one-root example has finite cost,
+the sphere is compact, and a vanishing response forces divergence.
+We henceforth consider \emph{any} such minimizer. It satisfies
+$\beta\le G/K$. Set
+\begin{equation}\label{eq:vars}
+ \eta=T/K,\quad m_{ij}=|U_{ij}|^2,\quad y_i=\rho_i/T,\quad
+ f_i=1-qb_i,\qquad \Omega=T\beta=\sum_i1/y_i .
+\end{equation}
+Then $\Omega\le G\eta$ and $n^2/(2G)\le\eta\le1$, since
+$\sum_i y_i=2$. Multiplying all ground edges at $i$ by $\sqrt{1+u}$
+preserves $P=0$. At $u=0$,
+$\sigma'=b_i$, $\rho_i'=0$, and $\rho_j'=\rho_j-|C_{ij}|^2$ for
+$j\ne i$. Differentiating the scale-free cost $\sigma^q\beta$ yields
+\begin{equation}\label{eq:stat}
+ \boxed{\displaystyle\Omega f_i=1/y_i+\sum_j m_{ij}/y_j^2.}
+\end{equation}
+Consequently $0<f_i,y_i\le1$ and both lists sum to two. This
+stationarity condition pertains to the scalar minimizer. A given
+colored source need not satisfy it.
+
+A second consequence is
+\begin{equation}\label{eq:harm}
+        \sum_i 1/f_i\le\Omega=\sum_i1/y_i\le G\eta .
+\end{equation}
+Indeed for real $c_i$, using first Cauchy's inequality on each edge
+and then $\sum_{i<j}m_{ij}=1$, we have
+\[
+ \Omega\sum_i f_i c_i^2
+ =\sum_{i<j}m_{ij}(c_i^2+c_j^2)(y_i^{-2}+y_j^{-2})
+ \ge\sum_{i<j}m_{ij}(c_i/y_i+c_j/y_j)^2
+ \ge\Big(\sum_i c_i\Big)^2 .
+\]
+Choose $c_i=1/f_i$.
+
+\section{Six sites. How much variance is necessary?}\label{sec:six}
+
+Here $K=9/20$ and the target is $\sigma^2\beta\ge520/9$.
+When $T$ is small, the bound $\beta\ge18/T$ suffices. Large $T$
+helps only if the six responses can remain close. The following
+lemma rules that out. Put
+\[
+ V=\sum_i(\rho_i-T/3)^2,\qquad
+ M=\sum_\pi\prod_{ij\in\pi}|D_{ij}|^2 .
+\]
+\begin{lemma}[Integer certificates]\label{lem:six}
+For $P=0$ and arbitrary $\sigma$,
+\begin{align}
+ L_6&=9000 V-3900\sigma^2T+1214\sigma^4\ge0,\label{eq:L6}\\
+ U_6&=3000 V-2740\sigma^2T+909\sigma^4-\sigma M\ge0.\label{eq:U6}
+\end{align}
+\end{lemma}
+The exact polynomial identities proving this lemma are specified in
+Appendix~\ref{app:sos}. We now give the remaining scalar argument.
+
+Normalize $\sigma=1$. Put $a_0=81/260$. For $T<a_0$ the Cauchy
+bound is strict. On $[a_0,9/20]$ set
+\[
+ g(T)=\tfrac{52}{15}(T-a_0)^2+\tfrac3{10}(T-a_0).
+\]
+Its chords on the two intervals cut by $7/20$ are respectively
+$\ell_1=13T/30-27/200$ and $\ell_2=137T/150-303/1000$.
+Lemma~\ref{lem:six} gives $V\ge\ell_1+1/9000$ and
+$V\ge\ell_2+M/3000$. By strict convexity,
+\begin{equation}\label{eq:parab}
+ V\ge g(T),\qquad\text{strictly if }T<9/20 .
+\end{equation}
+
+To pass from variance to reciprocals let
+\[
+ z=\sqrt{3V/10},\qquad H_0=(T+5z)/3,\qquad l_0=(T-z)/3 .
+\]
+Every $\rho_i\le H_0$, because its deviation from $T/3$ is the
+negative sum of the other five deviations, giving
+$(\rho_i-T/3)^2\le5V/6$. Also $l_0>0$ since
+$\sum_i\rho_i^2<(2T)^2$. The list $(H_0,l_0,l_0,l_0,l_0,l_0)$ has the
+same first two moments as the actual responses. The identity
+\[
+ \frac1x-p_2(x)=\frac{(x-l_0)^2(H_0-x)}{xl_0^2H_0}
+ \quad(0<x\le H_0)
+\]
+defines a quadratic polynomial $p_2$ on the left. Summing the inequality
+$1/x\ge p_2(x)$ and using the two moments gives
+\begin{equation}\label{eq:twolevel}
+ \beta\ge\frac1{H_0}+\frac5{l_0}
+       =\frac{18(T+4z)}{(T+5z)(T-z)} .
+\end{equation}
+Writing $b=T-a_0$, the last expression is at least $520/9$ exactly
+when $5z^2\ge b(T+4z)$, or
+$z\ge z_0=(2b+\sqrt{9b^2+5a_0b})/5$. Now
+\[
+ (13b/4+9/52)^2-(9b^2+5a_0b)=(5b/4-9/52)^2.
+\]
+Expand $z_0^2$ and use this upper bound on its radical to obtain
+\[
+ z_0^2\le b(26b+9/4)/25=3g(T)/10\le z^2 .
+\]
+
+Equality forces $T=9/20$, $z=9/50$, and, by~\eqref{eq:twolevel},
+one response $9/20$ and five responses $9/100$.
+The largest equals $T$, so all nonzero cofactors lie on its star
+and every star cofactor is nonzero. Expanding $P=0$ at each other
+site gives $D_{oi}C_{oi}=0$. Lemma~\ref{lem:empty} finishes this case.
+
+\section{Eight and ten sites. A polynomial below a square root}\label{sec:810}
+
+These two sizes admit the same reduction. We seek a lower bound on
+$\sum_i1/r_i$ with $r_i=\rho_i/K$ at $\sigma=1$. Any choice of
+positive $w_i$ gives
+\[
+ \sum_i1/r_i\ \ge\ 2\sum_i\sqrt{w_i}-\sum_i w_i r_i .
+\]
+We choose $w_i=1+\lambda_0 b_i$ so that equality is possible on the
+one-root design, and replace the square root by a polynomial that
+touches it at both design values of $b_i$.
+
+Let
+\[
+ \lambda_0=Nqn,\qquad a=2/N,\qquad
+ u=(N-1)(3N-1)/4,\qquad v=N(N-1)^2/8 .
+\]
+With $z=\sqrt{1+\lambda_0 x}$, direct factorization gives
+\[
+ z-1-ux+vx^2=x(x-a)^2 H(x),\qquad
+ H(x)=\lambda_0 v\,\frac{z+2N+1}{(z+1)(z+N)^2}.
+\]
+The fraction is $(1+2N/(z+1))/(z+N)^2$. It is strictly convex
+and decreasing in $z\ge1$, so $H$ is strictly convex for $x\ge0$.
+Take the tangent $A+Bx$ at $x_0=(z_0^2-1)/\lambda_0$ given by
+\[
+\begin{array}{c|rrrr}
+ n& z_0&\lambda_0&A&B\\\hline
+ 8&5&168&1029/5&-5831/10\\
+ 10&7&360&63585/112&-200475/112
+\end{array}
+\]
+and define
+\[
+ p(x)=1+ux-vx^2+(A+Bx)x(x-a)^2\le\sqrt{1+\lambda_0 x}.
+\]
+Its only contacts are $0,x_0,a$, with $0<x_0<a$.
+
+\begin{lemma}[Integer certificates]\label{lem:810}
+For $n=8,10$, $P=0$ and $\sigma-qb_i\ge0$ for every $i$,
+\begin{equation}\label{eq:Qn}
+ Q_n=\sigma^m\left(2\sum_i p(b_i/\sigma)-G\right)
+           -\frac{2\sigma T+\lambda_0\sum_i b_i\rho_i}{K}\ge0 .
+\end{equation}
+At $\sigma=0$ the polynomial is interpreted by continuity.
+\end{lemma}
+Appendix~\ref{app:sos} gives the identities. The multiplier
+$\sigma-qb_i$ is the reason for optimizing the scalar cost before
+attempting a positivity certificate. At a normalized minimizer it is
+positive by~\eqref{eq:stat}. Hence
+\[
+ K\beta\ge 2\sum_i p(b_i)-\sum_i(1+\lambda_0 b_i)r_i=G+Q_n\ge G .
+\]
+Equality requires $1/r_i=\sqrt{1+\lambda_0 b_i}$ at one of the
+three contacts. The chord through $(0,1)$ and $(a,N)$ is $1+Nqx$.
+The square root lies strictly above this chord at $x_0$. Since
+$\sum b_i=2$ and $n+2Nq=G$, no $b_i$ can equal $x_0$. Exactly $N$
+of the $b_i$ must equal $2/N$. The last one vanishes, as required by
+Lemma~\ref{lem:empty}.
+
+\section{From one strong response to one empty row}\label{sec:root}
+
+For the rest of the scalar proof $n\ge12$. It is useful to separate two
+claims. First, once one response is sufficiently strong, putting even
+a small amount of ground strength there costs more than can be
+recovered on the other pairs. Second, such a row must exist. This
+section proves the first claim. The next sections prove the second.
+
+\subsection{Normalization and disjoint blocks}
+
+Keep $\sigma=1$ and the minimizer of Section~\ref{sec:scalar}. Use
+\begin{equation}\label{eq:scale}
+ s=n-2=2q,\qquad Z=\sqrt{Nq}\,D,\quad A=Z/\sqrt N,\quad
+ d_i=\sum_j|A_{ij}|^2=1-f_i .
+\end{equation}
+From here on, matrix norms are Frobenius norms and count both
+orientations. Thus $\norm A^2=s$, $\norm U^2=2$.
+For even $|I|$ let
+\[
+ h_I=\frac{\haf Z[\calV\ddm I]}{(n-|I|-1)!!},\qquad
+ \Rho_i=\sum_{j\ne i}|h_{ij}|^2,\qquad
+ \Tco=\tfrac12\sum_i\Rho_i .
+\]
+The subscripts list the omitted sites and $(-1)!!=1$.
+Since $h_{ij}=(Nq)^{q/2}C_{ij}/(N-2)!!$, we have
+\begin{equation}\label{eq:normrel}
+ \Tco=N\eta,\qquad \Rho_i=N\rho_i/K=\Tco y_i,\qquad
+ U_{ij}=\overline h_{ij}/\sqrt{\Tco}\quad(i\ne j).
+\end{equation}
+In particular $F:=\sum_i1/\Rho_i\le G/N$. Expanding $P=0$ at each
+site gives row orthogonality $\sum_j A_{ij}\overline U_{ij}=0$.
+
+\begin{lemma}[Block averages]\label{lem:blocks}
+Partition a finite set uniformly into ordered blocks of given sizes.
+For any complex function $g_j$ of the set of sites in block $I_j$,
+\[
+       \left|\EE\prod_j g_j(I_j)\right|
+       \le\prod_j\big(\EE|g_j(I_j)|^2\big)^{1/2}.
+\]
+\end{lemma}
+\begin{proof}
+Take absolute values, fix the second moments and maximize the left
+side among nonnegative functions. Choose a maximizer minimizing the sum
+of their fourth moments. These choices exist by compactness. Fix two
+sites, and for each function replace its values on each pair of sets
+related by their transposition by their common root mean square.
+When the two sites are in different blocks, the two terms paired by
+the swap use $x_1y_2+x_2y_1\le
+\sqrt{x_1^2+x_2^2}\sqrt{y_1^2+y_2^2}$. Terms with both sites in one
+block are unchanged. Second moments are unchanged. The sum of fourth
+moments drops unless all paired values agree. Since transpositions
+generate the full group, each chosen function is constant.
+\end{proof}
+
+Choose $o$ with $t=y_o=\max_i y_i$ and put
+\begin{equation}\label{eq:des}
+ \theta=\Rho_o/N=\eta t,\qquad d=d_o,\qquad r=1-d/q,\qquad
+ Y_c=\sum_{\substack{i<j\\i,j\ne o}}|h_{ij}|^2=N(\eta-\theta).
+\end{equation}
+We call the other $N$ sites the core. Its mean squared edge weight
+in $Z$ is $r$. Uniformly delete $j=1$ or $3$ core sites. The mean
+square of the remaining normalized hafnian is at most $r^{(N-j)/2}$.
+Indeed take one block of size $j$ with function the conjugate of that
+hafnian and use edge entries on the remaining two-site blocks.
+Condition on the deleted set in Lemma~\ref{lem:blocks} and cancel
+one root mean square if it is nonzero. In particular,
+\begin{equation}\label{eq:corelow}
+ \theta\le r^q,\qquad
+ \frac GN\ge F\ge\frac1{\Rho_o}+\frac{N^2}{\Rho_o+2Y_c},
+ \qquad\frac{Y_c}N\ge\frac{1-\theta}{2}.
+\end{equation}
+The middle bound uses the sum of the other $N$ responses. The last
+follows since $\Rho_o\le N$.
+
+\subsection{The cost of ground edges at the strongest site}
+
+\begin{lemma}\label{lem:core}
+Suppose $|h_{oi}|^2\le L_0$ for all $i\ne o$. Define
+\[
+ A_0=\frac{N(N-1)}{2(N-2)},\qquad
+ B_1(r)=\frac{N}{(N-2)^2}\left(\frac Nr-N+1\right).
+\]
+Then
+\begin{equation}\label{eq:core}
+ \frac{Y_c}{N}\le\frac d r
+ \left[A_0(r^q-\theta)+B_1(r)(L_0-\theta)+\frac{2L_0}{N-2}\right].
+\end{equation}
+\end{lemma}
+\begin{proof}
+All indices in the proof run over the core. Write
+$x_i=h_{oi}$, $z_i=Z_{oi}$, $a_i=z_i x_i$ and
+$d'_i=\sum_{j\ne o}|Z_{ij}|^2\le N$. For distinct $i,j,k$ put
+\[
+ L_{ij}^{(k)}=r h_{oijk}-x_k\overline Z_{ij},
+\]
+and use zero for repeated indices. For $i\ne k$ expansion at $i$ gives
+$\sum_{j\ne i,k}Z_{ij}h_{oijk}=(N-2)x_k$. With $b=\binom{N-1}{2}$,
+expanding the square thus gives
+\begin{align}
+ \sum_k\sum_{i<j}|L_{ij}^{(k)}|^2
+ &=r^2\sum_{i<j,\ k\ne i,j}|h_{oijk}|^2-b r\sum_k|x_k|^2
+    +\sum_k[(N-1)r-d'_k]|x_k|^2 \notag\\
+ &\le bNr(r^q-\theta)+N[N-(N-1)r](L_0-\theta).
+ \label{eq:Llocal}
+\end{align}
+Indeed the first sum has $bN$ terms with mean at most $r^{q-1}$.
+For the last sum use $N-d'_k\ge0$,
+$\sum_k(N-d'_k)=N[N-(N-1)r]$ and $\sum_k|x_k|^2=N\theta$.
+
+Expansion at $o$ gives $\sum_k a_k=0$ and
+\[
+ \sum_k z_k L_{ij}^{(k)}
+     =(N-2)r h_{ij}+(a_i+a_j)\overline Z_{ij}.
+\]
+Take squared norms over unordered core edges.
+Since $\sum_{j\ne o,i} Z_{ij}h_{ij}=-a_i$, the cross term on the
+right is exactly $-2(N-2)r\sum_i|a_i|^2$. Dropping the last square,
+using Cauchy on the left and $\sum_k|z_k|^2=Nd$, we get
+\[
+ (N-2)^2r^2Y_c\le Nd\sum_{k,i<j}|L_{ij}^{(k)}|^2
+                    +2(N-2)r\,NdL_0 .
+\]
+Substitution of~\eqref{eq:Llocal} gives~\eqref{eq:core}.
+\end{proof}
+
+\begin{proposition}[Strong-row test]\label{prop:root}
+Suppose $\theta\ge\theta_0\in(0,1)$ and $|h_{oi}|^2\le L_0$.
+Write
+\[
+ \begin{aligned}
+ d_*&=(1-\theta_0)/\theta_0,& r_*&=1-d_*/q,\\
+ A_*&=A_0(1-\theta_0),&
+ B_*&=B_1(r_*)(L_0-\theta_0)+2L_0/(N-2).
+ \end{aligned}
+\]
+If $d_*<2$, $r_*>0$, and
+\begin{equation}\label{eq:test}
+    \frac{(A_*+B_*)^2}{4A_*(1-d_*/2)r_*}<\frac12 ,
+\end{equation}
+then $d=0$.
+\end{proposition}
+\begin{proof}
+If $d>0$, then $\theta\le r^q\le e^{-d}<1$ and
+$d\le-\log\theta_0\le d_*$. Let $v=d/(1-\theta)$.
+Since $r^q\le1-d+d^2/2$,
+\[
+ r^q-\theta\le (1-\theta)\big[1-(1-d_*/2)v\big].
+\]
+The bracket must be nonnegative. Using~\eqref{eq:corelow}
+and~\eqref{eq:core} now gives
+\[
+ \frac12\le\frac{Y_c}{N(1-\theta)}
+ \le\frac{v}{r_*}\big[A_*+B_*-A_*(1-d_*/2)v\big].
+\]
+The maximum of this quadratic contradicts~\eqref{eq:test}.
+\end{proof}
+
+To see the size of the required effect, take
+$\theta_0=1-3/s$ as $s\to\infty$. For bounded $L_0$ the expression
+in~\eqref{eq:test} tends to $3/8$. Thus it will be enough to show
+that at most a fraction $3/s$ is lost in $\theta$. The factor $d$
+in~\eqref{eq:core} is essential for excluding arbitrarily small
+positive $d$.
+
+\section{Four-site sets detect a large singular direction}\label{sec:fourblocks}
+
+We now show why nearly all the response must lie at one site. The
+basic comparison uses the hafnian of $A+zU$. Its linear term is fixed
+by the choice of $U$. Within each four-site block we discard terms
+with two copies of $U$. This preserves the linear term of the global
+average and removes a positive contribution to the local mean square.
+
+\subsection{A lower bound from the linear term}
+For $|I|=4$ put
+\[
+ \phi_I=\haf A[I],\quad \psi_I=[z]\haf(A+zU)[I],\qquad
+ Q=\sum_I|\phi_I|^2,\quad Y=\sum_I|\psi_I|^2 .
+\]
+Write $n=4k+2b$ with $b\in\{0,1\}$ and define
+\[
+ Q_0=\frac{36}{N^2}\binom n4=\frac32s^2-\frac{3s}{N}.
+\]
+\begin{lemma}\label{lem:trunc}
+For every $\alpha>0$,
+\begin{equation}\label{eq:fourlower}
+ 4Q+4\alpha Y\ge Q_0
+ \left[\alpha\eta\left(\frac{n}{s+2\alpha}\right)^b\right]^{1/k}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Partition the sites uniformly into $k$ four-site blocks and $b$
+two-site blocks. Use factors $(\phi_I+z\sqrt\alpha\,\psi_I)/3$
+on the former and $A_{ij}+z\sqrt\alpha\,U_{ij}$ on the latter.
+Let $p(z)$ be the mean of the product. With the discarded quadratic
+terms restored we would get $\haf(A+z\sqrt\alpha\,U)/N!!$,
+since every matching would be equally likely. The constant and
+linear terms are unchanged, so
+\[
+ p(0)=0,\qquad
+ p'(0)=\frac{(N-2)!!\sqrt\alpha}{N!!\,N^{q/2}}
+                 \sum_{i<j}U_{ij}h_{ij}
+       =N^{-m/2}\sqrt{\alpha\eta}.
+\]
+On $|z|=1$, the mean square of the two-site factor is
+$(s+2\alpha)/(nN)$ by orthogonality.
+Apply the logarithmic mean inequality to $p(z)/z$ at zero, then
+Lemma~\ref{lem:blocks} at each $z$, and finally concavity of the
+logarithm to the block averages. With normalized circle measure,
+\[
+ \log\frac{\alpha\eta}{N^m}\le \EE\log|p(z)|^2
+ \le k\log\frac{Q+\alpha Y}{9\binom n4}
+       +b\log\frac{s+2\alpha}{nN}.
+\]
+The first step also follows by factoring the polynomial and using
+$\EE\log|z-a|=\log\max(1,|a|)$ on the circle. Circle zeros have
+integrable logarithms. Rearrangement gives~\eqref{eq:fourlower}.
+\end{proof}
+
+\subsection{An upper bound from two Gram matrices}
+
+Let $A_i$ denote a row. In the following sums $ij$ is an ordered pair.
+Write
+\[
+\begin{array}{lll}
+ A_2=\sum_i d_i^2,& C_2=\sum_i y_i^2,& D_2=\sum_i d_i y_i,\\
+ B_4=\sum_{ij}|A_{ij}|^4,& H_4=\sum_{ij}|U_{ij}|^4,&
+ E_4=\sum_{ij}|A_{ij}U_{ij}|^2,\\
+ \calP=\tr((AA^*)^2),& R_4=\tr((UU^*)^2),&
+ \calX=\norm{A^*U}^2.
+\end{array}
+\]
+For any complex symmetric zero-diagonal matrix $V$,
+\begin{equation}\label{eq:expand}
+ 4\sum_{|I|=4}|\haf V[I]|^2=
+ \tfrac12\norm V^4-4\sum_i\norm{V_i}^4+
+ 2\sum_{ij}|V_{ij}|^4+\tr((VV^*)^2).
+\end{equation}
+Indeed, the sum over disjoint unordered pairs of edges of the products
+of their squared moduli is
+$(\norm V^4/4-\sum_i\norm{V_i}^4+\tfrac12\sum_{ij}|V_{ij}|^4)/2$.
+The cross terms are a quarter of the trace sum on distinct indices.
+The remaining trace terms sum to $2\sum_i\norm{V_i}^4-\sum_{ij}|V_{ij}|^4$.
+
+Substitute $V=A+zU$. Add the constant term to $\alpha$ times the
+$z\bar z$ coefficient. Row orthogonality eliminates the linear terms
+in the squared row norms. Symmetry gives the mixed trace coefficient
+$2\norm{A^*U}^2+2\norm{AU^*}^2=4\calX$. Hence
+\begin{equation}\label{eq:expU}
+ 4Q+4\alpha Y=s^2/2+2\alpha s-4A_2-8\alpha D_2+
+              2B_4+8\alpha E_4+\calP+4\alpha\calX.
+\end{equation}
+Define the real matrices
+\begin{equation}\label{eq:psd}
+ M=\begin{pmatrix}\calP-A_2&\calX-D_2\\
+                  \calX-D_2&R_4-C_2\end{pmatrix},\qquad
+ L=\begin{pmatrix}A_2-B_4&-E_4\\-E_4&C_2-H_4\end{pmatrix}.
+ \qquad 0\preceq M\preceq sL .
+\end{equation}
+The first inequality holds because $M$ is the Gram matrix of $AA^*$
+and $UU^*$ with their diagonals removed. For the second, take, for
+each $i\ne j$, the two vectors of length $s$
+\[
+  (A_{il}\overline A_{jl})_{l\ne i,j},\qquad
+  (U_{il}\overline U_{jl})_{l\ne i,j}.
+\]
+Subtract each vector's own mean. Sum their Gram matrices over $i\ne j$
+and multiply by $s$ to obtain $sL-M$. In particular the mixed inner
+product before centering, summed over \emph{all} $i,j$, vanishes by
+column orthogonality. Removing $i=j$ leaves $-E_4$.
+
+We will sometimes keep the contribution of a negative square using
+the following projection. If $w_{ij}$ is real symmetric with zero
+diagonal and row sums $r_i$, then
+\begin{equation}\label{eq:proj}
+ \sum_{i\ne j} w_{ij}^2\ \ge\
+     \frac2s\sum_i r_i^2-\frac{(\sum_i r_i)^2}{Ns}.
+\end{equation}
+The array with entries $(r_i+r_j)/s-(\sum_i r_i)/(Ns)$ for $i\ne j$
+has those row sums and is orthogonal to every symmetric edge array
+of zero row sums.
+
+\subsection{A common form of the deficit bound}\label{sec:budget}
+
+Write $C_f,C_y$ for upper bounds on $\sum f_i^2,\sum y_i^2$.
+The identity $A_2=n-4+\sum f_i^2$ and the inequality
+$D_2=2-\sum f_i y_i\ge 2-(\sum f_i^2+C_2)/2$ let us eliminate
+row sums. We will use two choices of test vectors in~\eqref{eq:psd}.
+Both give an inequality of the form
+\begin{equation}\label{eq:budget}
+            (1-a)(s^2-\calP)+\nu(s-\calX)\le B_0 ,
+ \qquad p=6\alpha/s,\quad \nu=4\alpha-p .
+\end{equation}
+
+\paragraph{The finite range, $12\le n\le100$.}
+Let $\eta\ge x$ and take $\alpha\in\{1,6/5\}$. Test $sL-M$ on
+$(11,12\alpha)$ and $M$ on $(1,-12\alpha)$. Add, then divide by $48s$.
+With $a=5/(2s)$ this gives
+\[
+ a(\calP-A_2)+p(\calX-D_2)
+ \le\frac{121(A_2-B_4)+144\alpha^2(C_2-H_4)-264\alpha E_4}{48}.
+\]
+On substitution in~\eqref{eq:expU} the remaining edge terms combine
+to $-\sum_{ij}(5|A_{ij}|^2-12\alpha|U_{ij}|^2)^2/48$.
+Apply~\eqref{eq:proj} to the expression in parentheses. Put
+\begin{align}
+ c_A&=-71/48+a-50/(48s),\quad
+ c_C=\alpha^2(3-6/s),\quad c_D=-8\alpha+p+5\alpha/s,\notag\\
+ \calB&=s^2/2+2\alpha s+c_A(n-4+C_f)+c_C C_y \notag\\
+      &\hspace{18mm}+c_D\big(2-(C_f+C_y)/2\big)+(5s-24\alpha)^2/(48Ns).
+ \label{eq:calB}
+\end{align}
+Since $c_D<0$ and $2\min(c_A,c_C)\ge c_D$, both upper bounds on sums
+of squares enter with nonnegative coefficients after eliminating $D_2$.
+Combining with~\eqref{eq:fourlower} proves~\eqref{eq:budget} for
+\begin{equation}\label{eq:Bfinite}
+ B_0=\calB+(1-a)s^2+\nu s-
+          Q_0\left[\alpha x\left(\frac n{s+2\alpha}\right)^b\right]^{1/k}.
+\end{equation}
+
+\paragraph{The unbounded range, $n\ge102$.}
+Take $\alpha=1/\eta=1+\delta$, where $0\le\delta\le1$. This fixes
+the linear coefficient in Lemma~\ref{lem:trunc} independently of $T$.
+Its lower bound is at least $Q_0-12\delta$, since for $b=1$ we have
+$k=s/4$ and $(1+2\delta/n)^{-1/k}\ge1-2\delta/(nk)$.
+Test $sL-M$ on $(3/2,2\alpha)$ and drop the nonnegative
+$4\alpha^2(R_4-C_2)$ from the $M$ side. Now set $a=9/(4s)$.
+The remaining edge terms give
+$-\sum_{ij}(|A_{ij}|^2-4\alpha|U_{ij}|^2)^2/4\le0$. Thus
+\begin{align*}
+ 4Q+4\alpha Y\le{}&s^2/2+2\alpha s+(-7/4+a)A_2+
+                    (-8\alpha+p)D_2\\
+                 &+4\alpha^2 C_2+(1-a)\calP+\nu\calX .
+\end{align*}
+Here $C_f=C_y=1+1/N$ suffice. For either list $u_i=f_i$ or $y_i$,
+sum $(u_i-1/N)^2\le (u_i-1/N)^2/u_i$ and use~\eqref{eq:harm}.
+Again both coefficients are positive after eliminating $D_2$.
+Substituting and collecting proves~\eqref{eq:budget} with
+\begin{equation}\label{eq:Btail}
+ B_0=2s(1+3\delta)-3+6\delta+4\delta^2+
+             (11+22\delta+4\delta^2)/N .
+\end{equation}
+
+\section{Singular values and row projections}\label{sec:spec}
+
+The right side of~\eqref{eq:budget} is small compared with $s^2$.
+Thus $\calP$ must approach its rank-one upper bound. The zero diagonal
+prevents rank one. We quantify the unavoidable remainder and track
+where $U$ can overlap the leading direction.
+
+\subsection{The residual singular values}
+Use unitary congruence to put a complex symmetric matrix in nonnegative
+diagonal form (Takagi factorization). For completeness, maximize
+$|v^{\mathsf T} A v|$ on the complex unit sphere and fix the phase of
+a maximizer so the value is real nonnegative. Unless $A=0$ the value
+is positive by polarization. Variations in any orthogonal direction
+and its imaginary multiple make the off-diagonal entries in that
+row vanish. Repetition on the orthogonal complement proves the
+factorization.
+
+\begin{lemma}\label{lem:cross}
+The Frobenius-orthogonal symmetric matrices $A,U$ satisfy
+$\calX\le\norm A^2\norm U^2/2=s$.
+\end{lemma}
+\begin{proof}
+In Takagi coordinates for $A$, a symmetric off-diagonal pair of $U$
+contributes its common squared modulus times the sum of two squared
+singular values, at most $s$ times that modulus. For a nonzero
+diagonal part of $U$, normalize its diagonal vector and the singular
+value vector to unit length. They are orthogonal. Their squared
+coordinate moduli $p_i,q_i$ satisfy $p_i+q_i\le1$, whence
+$\sum p_i q_i\le\sum(p_i+q_i)^2/4\le1/2$.
+\end{proof}
+
+Use only diagonal phases in the original site basis to make a leading
+Takagi vector $w$ real nonnegative. Apply the same congruence to $U$.
+This preserves all the preceding norm comparisons, the zero diagonals
+and row orthogonality. We may write
+\[
+ A=\sqrt{s-\gamma}\,ww^{\mathsf T}+E,\qquad
+ Ew=0,\quad \norm w=1,\quad\norm E^2=\gamma .
+\]
+Write $r_1\ge\cdots\ge r_N$ for the remaining singular values, counting
+multiplicities. The trace and Cauchy's inequality give
+\begin{equation}\label{eq:floor}
+ \sum_i r_i\ge|\tr E|=\sqrt{s-\gamma},\qquad
+ \sum_i r_i^2=\gamma,\qquad \gamma\ge s/n .
+\end{equation}
+As $\calP\le s(s-\gamma)$, Lemma~\ref{lem:cross}
+and~\eqref{eq:budget} give an initial upper bound
+\begin{equation}\label{eq:initial}
+               \gamma\le B_0/[(1-a)s].
+\end{equation}
+
+Suppose now that $\gamma\le g<s/2$. Put
+\begin{equation}\label{eq:top}
+ D_1=\frac{\sqrt{s-g}+\sqrt{(N-1)(ng-s)}}N,\quad
+ e=D_1^2,\qquad e_4=D_1^4+\frac{(\sqrt{s-g}-D_1)^4}{(N-1)^3}.
+\end{equation}
+Then $r_1\le D_1$ by
+$r_1+\sqrt{(N-1)(g-r_1^2)}\ge\sqrt{s-g}$.
+Moreover $\sum_i r_i^4\le e_4$. To see this, set
+$l=(\sqrt{s-g}-D_1)/(N-1)\ge0$. For each $r_i$,
+\[
+       (r_i-D_1)(r_i-l)^2(r_i+D_1+2l)\le0 .
+\]
+The cubic term vanishes. Moving all lower terms to the right gives a
+quadratic with positive quadratic coefficient and nonpositive linear
+coefficient. Its sum is bounded using $g$ and $\sqrt{s-g}$
+in~\eqref{eq:floor}, a bound attained on the comparison list
+$D_1,l,\ldots,l$.
+
+\subsection{The overlap with the first direction}
+
+Define $\chi=\norm{Uw}^2$ and $\xi=1-\chi$. When $2\gamma<s$,
+$0\le\xi\le1$. Indeed, in real orthogonal coordinates starting with $w$,
+write $u_{00}$ for the first diagonal entry of $U$ and $U'$ for the
+remaining principal block. Frobenius orthogonality gives
+$(s-\gamma)|u_{00}|^2\le\gamma\norm{U'}^2$,
+whereas $2\xi=\norm{U'}^2-|u_{00}|^2$.
+Separating the first direction from the rest now gives
+\begin{align}
+ \calP&\le s^2-(2s-g)\gamma+e_4,\notag\\
+ \calX&\le(s-\gamma)\chi+e(2-\chi)
+        \le s-\gamma+e-(s-g-e)\xi .\label{eq:spectral}
+\end{align}
+Here the second term uses the squared norm of the remaining rows of $U$.
+A lower bound on $\xi$ improves the bound on $\gamma$. To obtain it
+we return to the site coordinates.
+
+Choose $\lambda>0$ such that $\lambda^2/(\lambda+1)=s-\gamma$,
+put $z=1/(\lambda+1)$ and $\mu=1-z$. Shift the diagonal by $\sqrt z$ to get
+\[
+ A+\sqrt z I=\sqrt{\lambda+1}\,ww^{\mathsf T}+K_0,\qquad K_0w=0 .
+\]
+Set $k_i=\norm{(K_0)_i}^2$, $\tau=\sum k_i$, $p_i=\lambda w_i^2$.
+Comparison of the row norms and the total norms yields
+\begin{equation}\label{eq:shift}
+ \begin{aligned}
+ \lambda&=N-\gamma-z,&
+ \tau&=\gamma-1+(n-\lambda)z,\\
+ p_i&=\mu(1+z-f_i-k_i),&
+ 1-p_i&=\mu(f_i+k_i)+z^2 .
+ \end{aligned}
+\end{equation}
+Thus $p_i\le1$. Since $\lambda<N$, we have $z\ge1/n$ and
+$n-\lambda=\mu(2+\tau)+nz^2\ge2-z$. In particular, when
+$\lambda>1$, $z\ge z_{\min}=1/(N+1/2)$.
+Also $(K_0)_{ii}=\sqrt z(1-p_i/\mu)$ has squared modulus at most
+$z$ when $\lambda>1$. Off-diagonal entries occur in pairs, so
+$2k_i\le\tau+z$.
+
+Row $i$ of $U$ is orthogonal to row $i$ of $A+\sqrt z I$ since
+$U_{ii}=0$. The squared length of the projection of $w$ onto the
+orthogonal complement of this last row is
+\[
+ s_i=\frac{k_i}{1+z-f_i}\in[0,1].
+\]
+Cauchy's inequality row by row and the sum of the defining identities
+give
+\begin{equation}\label{eq:rowcap}
+ \chi\le\sum_i s_i y_i,\qquad J_0=\sum_i s_i,\qquad
+ (1+z)J_0=\tau+2-\sum_i(1-s_i)f_i
+           \le \tau+2-\frac{(n-J_0)^2}{\Omega}.
+\end{equation}
+For the last step apply Cauchy to $1-s_i$ and use
+$\sum_i(1-s_i)^2/f_i\le\sum_i1/f_i\le\Omega$.
+When $J_0$ is near one, a large $\chi$ can occur only if one
+$y_i$ is near one. This observation closes both ranges below.
+
+\section{The finite range from twelve to one hundred}\label{sec:finite}
+
+We give the interval argument in detail. Only two scalar coordinates
+are subdivided. The source entries continue to range over all complex
+values. All decimal constants in the proof are exact rationals.
+
+\subsection{Mass bounds}
+For $k$ positive numbers of sum at most $z$ and reciprocal sum at most
+$w$, the sum $v$ of any $j$ of them, $0<j<k$, satisfies
+$j^2/v+(k-j)^2/(z-v)\le w$. Hence
+\begin{equation}\label{eq:mass}
+ v\le\calM(k,z,w,j):=
+ \frac{zw-k(k-2j)+\sqrt{(zw-k^2)(zw-(k-2j)^2)}}{2w}.
+\end{equation}
+The condition $zw\ge k^2$ is necessary for feasibility.
+On a rectangle $\eta\in[x,y]$, $t\in[l,r_0]$, set
+\[
+ W=Gy,\quad u=\min(1,\calM(n,2,W,1)),\quad
+ v=\calM(n,2,W,2),\quad h=\min(u,r_0).
+\]
+For $n\ge16$ we need only test $\theta\le1-2/s$ here and can further
+cap $h$ by $(1-2/s)/x$. If $l>h$, the rectangle is excluded.
+By~\eqref{eq:harm} both lists $f_i,y_i$ have entries at most $u$,
+and $t\le h$. We may take
+\begin{equation}\label{eq:massSq}
+ C_f=u^2+(2-u)^2/N,\qquad
+ C_y=\min\{C_f,\ 2h-(nh-2)^2/(Wh-n)\},
+\end{equation}
+omitting the second choice when $Wh\le n$. Indeed for either list
+$a_i\le h$ use
+$\sum(a_i-b)^2\le h\sum(a_i-b)^2/a_i$ and optimize in $b$.
+For the bound with $h=u$, use $b=(2-u)/N$ and
+$W=1/u+N^2/(2-u)$. Here $W\le G$, so the exact one-entry upper
+bound never exceeds one.
+
+For the rectangles with $l>0$ we also bound $f_o$. Split the sum
+$N=\sum_{j\ne o}(m_{oj}+y_j-m_{oj})/y_j$ in two. The two numerator
+sums are $t$ and $2(1-t)$. After division by $y_j^2$ their sums are
+$\Omega f_o-1/t$ and $\Omega(1-f_o)$ by~\eqref{eq:stat}.
+Cauchy on each part gives
+\[
+ \sqrt{t f_o-1/W}+\sqrt{2(1-t)(1-f_o)}\ \ge N/\sqrt W.
+\]
+The vector $(\sqrt{f_o-1/(Wt)},\sqrt{1-f_o})$ has squared length
+$1-1/(Wt)$. Its first coordinate is maximized on the boundary line
+of the displayed inequality, since $Wt-1\le N^2$. Resolving along
+the normal to that line yields
+\begin{equation}\label{eq:fpeak}
+ f_o\le\frac1{Wt}+
+ \frac{\big[N\sqrt t+\sqrt{2(1-t)[(2-t)(W-1/t)-N^2]}\big]^2}
+      {W(2-t)^2}.
+\end{equation}
+A negative inner bracket is infeasible. Use $l\le t\le h$ separately
+in each factor in the direction of an upper bound, and cap the result
+by $u$ to obtain $u_o$.
+
+\subsection{One exclusion step}
+Take $\alpha=6/5$ if $n\ge16$ and $x<0.7$, and $\alpha=1$ otherwise.
+Use~\eqref{eq:calB}, \eqref{eq:Bfinite}, \eqref{eq:initial}
+and~\eqref{eq:massSq} to obtain $\gamma\le g$.
+If $g<s/n$, we have a contradiction to~\eqref{eq:floor}.
+Subdivide if $2g\ge s$. Otherwise use~\eqref{eq:top}. By
+\eqref{eq:shift} we have
+\[
+ \lambda\ge\lambda_*=N-g-1/(N-g)>1,\quad
+ z\le z_*=\frac1{1+\lambda_*},\quad
+ \tau\le\tau_*=g-1+(n-\lambda_*)z_* .
+\]
+Indeed $\lambda>N-g-1$ first gives $z<1/(N-g)$. The strict
+numerical test $\lambda_*>1$ is checked before use. From~\eqref{eq:rowcap}
+obtain $J_0\le J$ by using the larger root in
+\[
+ (1+z_{\min})J=\tau_*+2-(n-J)^2/W .
+\]
+Each $s_i$ is bounded above by
+$c=\min\{1,(\tau_*+z_*)/[2(1+z_{\min}-u)]\}$.
+
+Here are lower bounds on $\xi$ used in the verification. First, for any
+$v_0\ge1$ and $c>0$,
+\[
+ 2v_0-\chi/c\ge\sum_i(v_0-s_i/c)y_i
+       \ge\bigg(\sum_i\sqrt{v_0-s_i/c}\bigg)^2/W .
+\]
+The sum of square roots is minimized by using as much of the allowed
+sum $J/c$ as possible and, by concavity, at most one intermediate
+entry. Thus for $j=\lfloor J/c\rfloor<n$,
+\begin{equation}\label{eq:angle}
+ \xi\ge 1+c\left[
+ \frac{\big(j\sqrt{v_0-1}+\sqrt{v_0-J/c+j}+(n-j-1)\sqrt{v_0}\big)^2}{W}
+ -2v_0\right].
+\end{equation}
+For $j\ge n$ use $\xi\ge1-2c$. We use $v_0=1,1.01,1.1,2,5$
+and repeat with $c=1$.
+
+Direct bounds from the largest entries are
+\begin{align*}
+ \chi&\le Jh,\\
+ \chi&\le h+(J-1)_+(v-h) &&(J\le2,\ 2h\ge v),\\
+ \chi&\le c_o h+(J-c_o)_+(v-l) &&(l>0,\ 2l\ge v).
+\end{align*}
+Here $a_+=\max(a,0)$ and $c_o$ uses $u_o$ in place of $u$ in $c$.
+For the second line allocate up to unit weight to the largest entry
+$t$, then use that the second is at most $v-t$. The resulting bound is
+increasing in $t$ for $J\le2$. For the third, all other entries are
+at most $v-l\le l$, and the weight on the largest is at most $c_o$.
+
+Take the maximum $\xi_*$ of all available lower bounds and zero.
+Using~\eqref{eq:spectral} in~\eqref{eq:budget}, with $s-g-e\ge0$, gives
+\begin{equation}\label{eq:iter}
+ \gamma\le g'=
+ \frac{B_0+(1-a)e_4+\nu[e-(s-g-e)\xi_*]}{(1-a)(2s-g)+\nu}.
+\end{equation}
+When this improves $g$, repeat. If it stalls, subdivide the rectangle.
+Every step bounds the same hypothetical minimizer. No convergence
+assumption is needed.
+
+\subsection{Closing the strong-row cases}
+If $d\le H$ and $\eta\le y$, the other $N$ entries of $f$ have sum
+at most $1+H$ and reciprocal sum at most $Gy-1$. Set
+\begin{equation}\label{eq:ell0}
+ u'=\min(1,\calM(N,1+H,Gy-1,1)),\qquad
+ L_0=\max\left\{1,\left[\frac{N(N-3+2u')}{(N-1)(N-2)}\right]^q\right\}.
+\end{equation}
+Indeed deleting $o,i$ leaves strength at most $N(q-1+f_i)$ in $Z$,
+since the doubly subtracted entry is at most $Nd$ in squared modulus.
+Lemma~\ref{lem:scalar} on the remaining sites gives $|h_{oi}|^2\le L_0$.
+An upper bound on $u'$ larger than one is also safe.
+For $16\le n\le100$, use $\theta_0=1-2/s$, $H=d_*$ and $y=1$.
+The largest upper bound in~\eqref{eq:test} over these sizes is less
+than $0.475195$.
+
+For $n=12,14$ the remaining region is $t\ge0.83$,
+$0.915\le x\le\eta\le y$. Thus $\theta\ge0.83x$ and $d<0.3$
+by~\eqref{eq:corelow}. Assume $d>0$ and let $d\in[L,H]$.
+Write
+\[
+ r_*=1-H/q,\qquad w=(1-\theta)/d,\qquad
+ w_0=(1-r_*^q)/H .
+\]
+The geometric sum gives $(1-r^q)/d\ge w_0$, so $w\ge w_0$.
+If $L>0$, then $w\le(1-0.83x)/L$. By $Y_c/N=\eta-\theta$
+and~\eqref{eq:corelow}--\eqref{eq:core},
+\begin{equation}\label{eq:smallcore}
+ \max\{w/2,w-(1-x)/L\}
+ \le\frac{A_0H(w-w_0)+B_1(r_*)(L_0-1+Hw)+2L_0/(N-2)}{r_*}.
+\end{equation}
+Indeed $r^q-\theta\le d(w-w_0)$.
+For $L=0$, omit the second term on the left.
+For $L>0$ the difference of the two sides is piecewise affine, so
+its minimum occurs at an endpoint or the kink $2(1-x)/L$.
+For $L=0$ the right slope is checked to be less than $1/2$ and the
+minimum is at $w_0$. In every feasible interval the minimum is positive,
+contradicting~\eqref{eq:smallcore}.
+
+\subsection{Exact coverage}\label{sec:coverage}
+The program \texttt{checks/finite.py} proves the comparisons above.
+Appendix~\ref{app:binary} gives a second check. Table~\ref{tab:finite} gives the cover. Start with
+$\eta_{\min}=n^2/(2G)$. At $n=12,14$ use the rectangles
+$[\eta_{\min},1]\times[0,0.83]$ and
+$[\eta_{\min},0.915]\times[0.83,1]$ for $(\eta,t)$.
+For~\eqref{eq:smallcore} split $\eta$ at $0.925$ and $d$ in steps
+of $1/300$ on $[0,0.3]$. For each size 135 intervals require the
+final affine comparison. Discard empty intervals by~\eqref{eq:mass},
+$\theta\le(1-L/q)^q$ or the bounds on $w$.
+At $n\ge16$ use $[\eta_{\min},1]$ and the cap on $h$ above, with
+no subdivision of $t$.
+\begin{table}[h]
+\centering\small
+\caption{Closed cells excluding the complement of the strong-row cases.
+Depth and number of updates are maxima.}\label{tab:finite}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Sites & Cells & Depth & Updates & Excluded by mass & By spectrum\\\midrule
+$12$&88&14&41&11&77\\
+$14$&370&19&49&15&355\\
+$16$--$100$&1,114&12&24&0&1,114\\\bottomrule
+\end{tabular}
+\end{table}
+
+All operations are rational. When rounding, the program rounds
+outwards on the grid $10^{-11}\Z$. It bounds square roots by integer
+square roots, and certifies each lower $k$th root by raising consecutive
+grid values to the $k$th power. Bisections cover both closed children
+and share the midpoint. The smallest spectral margin $s/n-g$ at
+exclusion exceeds $0.000076$. Thus the only possibility in the finite
+range is $d=0$. Lemma~\ref{lem:empty} applies.
+
+\section{The unbounded range by hand}\label{sec:tail}
+
+Let $n\ge102$, $x=1/s\le0.01$ and $\alpha=1/\eta=1+\delta$,
+$0\le\delta\le1$. Here we use~\eqref{eq:Btail} and no subdivision.
+For any entry $u$ of either list $f_i,y_i$ we have
+$1+N^2/(2-u)\le G/\alpha$ by~\eqref{eq:harm} and $u\le1$.
+Thus $u\le1-\delta$. We will show that $\delta$ and the projection
+loss $\xi$ must both be of order $x$, with explicit constants small
+enough for Proposition~\ref{prop:root}.
+
+\subsection{Two constraints on the loss}
+
+Write $h=\gamma-1$, $H=h_+$. First, \eqref{eq:initial} gives
+\[
+ \gamma\le\frac{8s+7+37/N}{s-9/4}\le8.3<s/2 .
+\]
+In this section take $e=r_1^2$ to be the actual second squared
+singular value. Applying~\eqref{eq:top} at $g=\gamma$, we obtain
+$\sqrt e\le\sqrt x+\sqrt{h+2x}$ since $(N-1)n<N^2$ and
+$h+2/n\ge0$. Thus
+\[
+ e\le\min(\gamma,2h+6x),\qquad
+ \calP\le(s-\gamma)^2+\gamma e,\qquad
+ \calX\le s-\gamma+e-(s-\gamma-e)\xi .
+\]
+Substitute these in~\eqref{eq:budget} with $a=9/(4s)$, move the
+leading terms in $\gamma,\xi$ to the left and divide by $2s$.
+Dropping nonpositive terms gives
+\begin{equation}\label{eq:tail1}
+\begin{aligned}
+ h+2\alpha\xi\le3\delta+\tfrac x2\big[&
+ -3+6\delta+4\delta^2+(11+22\delta+4\delta^2)x\\
+ &+(4.5+\gamma+e)\gamma-(4-6x)\alpha(\gamma-e)\\
+ &+\alpha(6+4\gamma+4e)\xi\big].
+\end{aligned}
+\end{equation}
+
+For the second constraint use~\eqref{eq:shift} and~\eqref{eq:rowcap}.
+Now $z=1/(s+2-\gamma-z)\le1.08x$, $\lambda>1$, and
+$\tau=h+(1+\gamma+z)z$. Set
+\[
+ J_+=(J_0-1)_+,\qquad c=\min\{1,(\tau+z)/[2(\delta+z)]\}.
+\]
+Then $s_i\le c$ since $f_i\le1-\delta$. We claim
+\begin{align}
+ J_+&\le\frac{[h-\delta+(\gamma+z)z+2x^2]_+}{1-4x},
+ &\xi&\ge\delta-4xJ_+-2x^2,\notag\\
+ 1-c&\le\frac{\xi+4xJ_++2x^2}{1-4x},
+ &h&\ge2\delta-(\gamma+z)z-2(\delta+z)(1-c).
+ \label{eq:tail2}
+\end{align}
+For any $0\le J\le n$, expanding around $J=1$ gives
+$(n-J)^2/G\ge1-2x(J-1)_+-x^2$.
+Apply this at $J_0$ in~\eqref{eq:rowcap} with $1/\Omega\ge\alpha/G$
+to prove the first bound when $J_0\ge1$. Next,
+$2-\chi\ge\sum(1-s_i)y_i\ge(n-J_0)^2/\Omega$ proves the second.
+Replacing $s_i$ by $s_i/c$ in the latter Cauchy argument gives
+\[
+ \chi\le c(1-\delta)+2\alpha x(J_0-c)_++\alpha cx^2 .
+\]
+Use $(J_0-c)_+\le J_++1-c$ for the third bound. If $c=0$ then
+$\chi=0$ directly. The fourth bound rearranges the definition of $c$.
+
+\subsection{Eliminating the residual energy}
+
+Here are the numerical details so that no extrapolation to untested
+sizes is required. If $\gamma\le g\in[2,8.3]$, then
+\[
+ J_+\le k(g)=\frac{g-1+(g+0.011)0.0108+0.0002}{0.96}.
+\]
+In~\eqref{eq:tail1} bound $e$ by $\gamma$, the bracketed term
+in $\xi$ by $2(6+8g)$, and use the lower bound on $\xi$ from
+\eqref{eq:tail2} on the left. Since
+$1+3\delta-2\alpha\delta\le9/8$, this gives
+\[
+ \gamma\le\frac98+
+  \frac{7.37+(4.5+2g)g+2(6+8g)+32k(g)+0.16}{200}.
+\]
+For $g=8.3,4.1,2.4$ the right side is respectively below
+$4.1,2.4,2$. Thus $\gamma\le2$ and $z\le1.01x$.
+
+Now $H\le1$ and $e\le2h+6x$. It follows that
+$(4.5+\gamma+e)\gamma\le5.5+11.5H+12x$ and
+$-(4-6x)\alpha(\gamma-e)\le-4+4H+30x$.
+The bracket in~\eqref{eq:tail1} is at most
+$-1.5+(10+26x)\delta+15.5H+53x+22\alpha\xi$.
+Together with~\eqref{eq:tail2} this gives
+\begin{equation}\label{eq:tail3}
+ h+1.88\alpha\xi\le3.06\delta-0.45x+0.08H,\qquad
+ J_+\le1.05(H-\delta)_++2.15x.
+\end{equation}
+When $h\ge0$, use $\xi\ge\delta-4xJ_+-2x^2$ to get
+\[
+ 0.92H\le1.18\delta-0.45x+7.52xJ_++3.76x^2
+         \le1.18\delta-0.25x+0.079H.
+\]
+Hence $H\le1.41\delta$ in either sign case. Applying
+\eqref{eq:tail2}--\eqref{eq:tail3} once more gives
+\begin{equation}\label{eq:tail4}
+ J_+\le0.44\delta+2.15x,\quad
+ \xi\ge0.982\delta-0.106x,\quad
+ 1-c\le1.05\xi+0.019\delta+0.111x .
+\end{equation}
+
+To bound $\xi$ from the other side, substitute the last inequality
+of~\eqref{eq:tail2} for $h$ on the left of~\eqref{eq:tail3}, using
+$(\gamma+z)z\le(1.023+1.43\delta)x$ and~\eqref{eq:tail4}.
+The coefficient of $\xi$ is at least
+$1.88(1+\delta)-2.1(\delta+1.01x)$ and the remaining right side
+is at most
+\[
+ (1.06+0.08\cdot1.41)\delta+(0.573+1.43\delta)x+
+           2(\delta+1.01x)(0.019\delta+0.111x).
+\]
+Consequently
+\[
+       (1.85-0.22\delta)\xi\le(1.19+0.038\delta)\delta+0.58x .
+\]
+First use $\delta\le1$ to get $\xi\le0.76\delta+0.36x$.
+Comparison with~\eqref{eq:tail4} gives $\delta\le2.1x\le0.021$.
+Use this smaller bound in the same inequality to get
+$\xi\le0.65\delta+0.32x$. Another comparison gives
+\begin{equation}\label{eq:small}
+        \delta\le1.29x,\qquad \xi\le1.16x,\qquad J_+\le2.72x .
+\end{equation}
+
+\subsection{Finishing the scalar theorem}
+The two largest $y_i$ sum to at most $2-s^2\alpha/G\le1+2\alpha x$
+by~\eqref{eq:harm}. Since $s_i\le1$ and $J_0\le1+J_+<2$,
+\[
+ \chi\le t+J_+(1+2\alpha x-t),\qquad
+ 1-t\le\frac{\xi+2\alpha xJ_+}{1-J_+}\le1.27x .
+\]
+Thus $\theta=t/(1+\delta)\ge1-3x=\theta_0$.
+
+In Proposition~\ref{prop:root} we have $d_*\le3/97$ and
+$r_*\ge0.999$. After deleting two sites every remaining row in $Z$
+has squared norm at most $N$, so Lemma~\ref{lem:scalar} gives
+$|h_{oi}|^2\le(N/(N-2))^q\le\exp(100/99)<3$. Take $L_0=3$.
+Then $1.5\le A_*\le1.54$ and
+$N/r_*-N=Nd_* /(qr_*)\le0.064$, so $B_*\le0.09$. In particular
+\[
+       \frac{(A_*+B_*)^2}{4A_*(1-d_*/2)r_*}
+       \le\frac{1.63^2}{4\cdot1.5\cdot0.984\cdot0.999}<\frac12.
+\]
+It follows that $d=0$. This proves Theorem~\ref{thm:scalar} by
+Lemma~\ref{lem:empty} and completes Theorem~\ref{thm:rate} for
+$n\ge6$.\hfill$\square$
+
+\section{Four sites and the discontinuity at zero weight}\label{sec:four}
+
+Here we keep all tensor equations. They also allow arbitrary relative
+weights. By projecting each site we may drop all colors other than
+$a,b$, since this preserves the target and can only lower $S$.
+Local phases on $b$ make the target coefficients $w_i$ real
+nonnegative without changing the cost. Use labels $1,2,3,4$ and put
+\[
+ t=\max_i w_i,\quad L=\sum_i w_i,\quad B=L-t,\quad
+ K_4=\sqrt{t^2+B^2},\qquad D_+=\#\{i:w_i>0\}.
+\]
+\begin{theorem}[Four weighted sites]\label{thm:four}
+For a fixed nonzero output $\sum_i w_i\ket i$,
+\begin{equation}\label{eq:fourans}
+ \min S/2=
+ \begin{cases}
+ L/\sqrt2,&D_+=3\ \text{and } t<B,\\
+ K_4,&\text{otherwise}.
+ \end{cases}
+\end{equation}
+When all four weights are positive every optimizer has a root at a
+largest weight and is given by the balanced construction below, up to
+site phases preserving the output.
+\end{theorem}
+In particular, the equal-weight rate is $4/(4\cdot10)=1/10$ and
+the optimizer agrees with~\eqref{eq:source}. For
+$(1,1,1,\epsilon)$ with $0<\epsilon\le1$ the rate is
+$(3+\epsilon^2)/(4[1+(2+\epsilon)^2])$. It approaches $3/20$
+as $\epsilon\downarrow0$, whereas the rate at zero is $1/6$.
+Requiring the last word at any nonzero amplitude rules out a less
+costly decomposition available on the boundary.
+
+\subsection{Matching cost and a construction}
+
+Each of the three matchings gives a product of two matrices. Write
+$C$ for the sum over them of $\norm{E_{ij}}_F\norm{E_{kl}}_F$.
+Then $S/2\ge C$. Each edge occurs in only one matching. Rescale
+the two factors inversely to have equal norm, or set both to zero
+for a zero product. This achieves $S/2=C$ without changing any
+output.
+
+For $B>0$ take $w_o=t$. For each $i\ne o$, give the matching
+$oi|jk$ the contribution
+\begin{equation}\label{eq:weighted}
+                 w_i\ket i+(t w_i/B)\ket o .
+\end{equation}
+Use $\sqrt{w_i K_4/B}\ket{aa}$ on $jk$, and the indicated two
+amplitudes divided by that scalar on $oi$. Omit a zero contribution.
+The sum of the three costs is $K_4$. For $B=0$ one matching suffices.
+When all four weights are positive, define
+$K(j)=\sqrt{w_j^2+(L-w_j)^2}$. Then
+$K(j)^2-K_4^2=2(t-w_j)(L-w_j-t)\ge0$, with equality only if $w_j=t$.
+
+Write $E_{ij}=D_{ij}aa+X_{ij}ba+X_{ji}ab+Y_{ij}bb$,
+suppressing ket brackets. Call an edge \emph{ground} if only $aa$
+can be nonzero, including the zero edge. We prove the positive-weight
+case by considering three possibilities.
+
+\subsection{There is a ground edge}
+
+Suppose $34$ is ground. On the four crossing edges $i\in\{1,2\}$,
+$j\in\{3,4\}$ write $E_{ij}=p_{ij}\otimes a_j+q_{ij}\otimes b_j$.
+The $bb,ba,ab$ slices at $3,4$ give
+\begin{equation}\label{eq:ground4}
+ \begin{aligned}
+ q_{13}\otimes q_{24}+q_{14}\otimes q_{23}&=0,\\
+ q_{13}\otimes p_{24}+p_{14}\otimes q_{23}&=w_3 aa,\\
+ p_{13}\otimes q_{24}+q_{14}\otimes p_{23}&=w_4 aa .
+ \end{aligned}
+\end{equation}
+At least one of sites 1 and 2 emits only $a$ on both its crossing
+edges. Indeed, if the products in the first line are nonzero,
+$q_{13},q_{14}$ lie on one line and $q_{23},q_{24}$ on another.
+Apply functionals annihilating these respective lines to the second
+identity. At least one line must be spanned by $a$. If it is the first,
+taking the $b$ component at site 1 in the last two lines gives
+$p_{14},p_{13}\in\CC a$. The other choice is symmetric. If both
+products vanish, the last two equations exclude $q_{13}=q_{23}=0$
+and $q_{14}=q_{24}=0$. Thus either $q_{13}=q_{14}=0$ or
+$q_{23}=q_{24}=0$, and the same conclusion follows.
+
+Say the restricted site is 1. Put
+$\alpha=(L-w_2)/K(2)$ and $\gamma=w_2/K(2)$. Test the output against
+\[
+        \alpha(\ket1+\ket3+\ket4)+\gamma\ket2 .
+\]
+The inner product is $K(2)$. On $12|34$ only the first two
+excitations are available and the restricted test has norm one.
+On $13|24$ site 1 is fixed to $a$. The two nonzero rows of the
+flattened test are orthogonal, with norms $1,\alpha$. The same
+holds on $14|23$. Thus each term contributes at most its cost and
+$S/2\ge C\ge K(2)\ge K_4$.
+
+Equality requires $w_2=t$. Since $\alpha<1$, each nonzero crossing
+product must lie along the unique leading singular directions, so
+$13,14$ are ground. The $12|34$ product must also follow the
+restricted test. The three nonroot amplitudes now fix exactly the
+three products~\eqref{eq:weighted}, each balanced in norm.
+The remaining inverse phases on the two factors of each matching are
+site phases. To give the root edges phases $\phi_i$, set
+$\theta_o=\tfrac12\sum_{i\ne o}\phi_i$ and
+$\theta_i=\phi_i-\theta_o$. Then $\sum_i\theta_i=0$.
+
+\subsection{No ground edge and all double cells vanish}
+
+Here $Y=0$. For distinct $i,j,k,l$ the double-excitation equations give
+\begin{equation}\label{eq:skew}
+                   X_{ik}X_{jl}+X_{il}X_{jk}=0.
+\end{equation}
+Every row is nonzero. If only $X_{ij}$ were nonzero in row $i$,
+exciting $i,k$ and then $i,l$ would give $X_{kl}=X_{lk}=0$, making
+$kl$ ground. Thus each row has at least two nonzero entries.
+If $X_{ik}=0$, \eqref{eq:skew} gives $X_{jk}=X_{lk}=0$.
+At most one column vanishes. Label it 1 if it exists.
+
+The skew matrix
+\[
+ J=\begin{pmatrix}
+ 0&1&1&1\\-1&0&1&-1\\-1&-1&0&1\\-1&1&-1&0
+ \end{pmatrix}
+\]
+also satisfies~\eqref{eq:skew}. On dividing entrywise off the
+diagonal by $J$, the relations become vanishing minors on disjoint
+row and column pairs. Hence $X_{ij}=a_i J_{ij}b_j$, where $a_i\ne0$
+and $\sum_i|b_i|^2=1$. Indeed the first row fixes $b_2,b_3,b_4$ up
+to scale. Each other row shares two nonzero columns with that row,
+fixing $a_i$ consistently. Comparing these rows to one another fixes
+$b_1$, possibly zero.
+
+Let $E$ be skew with $E_{ij}=J_{ij}D_{kl}$ on complementary pairs.
+Put $h=Eb$. Then $a_i h_i=w_i$, $b^{\mathsf T}h=0$ and
+$\norm h^2\le\sigma$. For the last inequality take a unitary $V$
+with first column $b$. The first row and column of $V^{\mathsf T}EV$
+each have norm $\norm h$, and its squared Frobenius norm is $2\sigma$.
+Now $u_i=|h_i|^2/\norm h^2$ and $q_i=1-|b_i|^2$ satisfy
+$0<u_i\le q_i\le1$ since $\bar b,h/\norm h$ are orthonormal.
+Also $\sum u_i=1$ and $\sum q_i=3$. Thus
+\[
+       (S/2)^2\ge\sigma\sum_{i\ne j}|X_{ij}|^2
+          \ge\sum_i (w_i^2/u_i)q_i .
+\]
+Sort the prices $w_i^2/u_i$ in increasing order. A minimizing
+allocation fills the cheapest entries first, starting at $q_i=u_i$.
+It is $(1,1,1-u_4,u_4)$. Cauchy's inequality on the first three
+entries gives
+\[
+ \sum_i(w_i^2/u_i)q_i\ge
+ w_4^2+\left(\frac{w_1+w_2}{\sqrt{1-u_4}}+w_3\right)^2
+ >K(4)^2\ge K_4^2 .
+\]
+
+\subsection{No ground edge and some double cell is present}
+
+For an excitation at $i$, each matching contains the partner vector
+$X_{ij}a_j+Y_{ij}b_j$. At least one such vector is a nonzero
+multiple of $a_j$. Otherwise at every other site we could choose a
+functional annihilating this vector and retaining $a_j$. Their
+product would annihilate the slice $w_i a^{\otimes3}$, a contradiction.
+Thus the support graph of $Y$ has maximum degree two.
+The fully excited coefficient says
+$Y_{12}Y_{34}+Y_{13}Y_{24}+Y_{14}Y_{23}=0$. Any disjoint pair in
+the support therefore forces a second pair, giving a four-cycle.
+
+The possibilities without a disjoint pair are easily excluded.
+For just $12$, the two triple excitations containing $12$ give
+$X_{34}=X_{43}=0$. For just $12,13$, the triples $124,134$ give
+$X_{43}=X_{42}=0$, so $X_{41}\ne0$. The doubles $24,34$ then give
+$X_{23}=X_{32}=0$. Both alternatives produce a ground edge.
+For a triangle on $1,2,3$, the triples containing 4 give
+$X_{4j}=0$ for every $j$, contradicting $w_4>0$.
+
+Suppose therefore $Y_{12}=Y_{34}=0$ and the four crossing $Y_{ij}$
+are nonzero. Temporarily divide the $b$ coordinate at each site by
+$w_i$. In these coordinates the weights are one. The triple and
+quadruple equations imply that $X_{ij}/Y_{ij}=q_j$ is independent
+of the crossing neighbor $i$. For instance, use
+$X_{31}Y_{24}+X_{41}Y_{23}=0$ and
+$Y_{13}Y_{24}+Y_{14}Y_{23}=0$. Apply the shear $b_j\mapsto b_j-q_j a_j$
+at each site. All mixed cells on crossing edges vanish and the output
+becomes $W_4-(\sum_jq_j)a^{\otimes4}$.
+
+Use primes for sheared ground entries. The four singles now come
+entirely from $12|34$. Hence
+\[
+ X_{12}=X_{21}=x,\quad X_{34}=X_{43}=y,\quad
+ D'_{12}=1/y,\quad D'_{34}=1/x.
+\]
+The crossing doubles give $Y_{ij}D'_{kl}=-xy$.
+The ground contributions from the two crossing matchings sum to
+$x^2y^2(1/(Y_{13}Y_{24})+1/(Y_{14}Y_{23}))=0$.
+It follows that $-\sum q_j=1/(xy)$. Undo the shear. Writing
+$d=D_{12}/x$ and $e=D_{34}/y$ gives
+$d=1/(xy)+q_1+q_2$, $e=1/(xy)+q_3+q_4$, so $xy(d+e)=1$.
+
+Restore the original weights before comparing costs. Put
+$V_{ij}(v)=v aa+w_i ba+w_j ab$. The first product and its complement
+in the target are
+\begin{align*}
+ E_{12}\otimes E_{34}&=xy V_{12}(d)\otimes V_{34}(e),\\
+ E_{13}\otimes E_{24}+E_{14}\otimes E_{23}
+    &=-xy V_{12}(-e)\otimes V_{34}(-d).
+\end{align*}
+For any $P\otimes Q$ on $12|34$ expressed as two crossing products,
+the crossing cost is at least $\norm P_*\norm Q_*$, where the star
+denotes the sum of singular values. Indeed choose unitaries attaining
+these two dual norms. Their tensor product flattens to a unitary
+on either crossing cut, up to reorderings, so its inner product with
+each crossing product is bounded in modulus by its cost.
+
+Here $\norm{V_{ij}(v)}_F^2=|v|^2+w_i^2+w_j^2$ and adding twice
+the absolute determinant gives
+$\norm{V_{ij}(v)}_*^2=|v|^2+(w_i+w_j)^2$. Apply the Frobenius cost to
+the first product and the nuclear bound to the second. Two applications
+of the two-dimensional Cauchy inequality yield
+\[
+ \frac C{|xy|}\ge
+ |d|\big(\sqrt{w_3^2+w_4^2}+w_1+w_2\big)+
+ |e|\big(\sqrt{w_1^2+w_2^2}+w_3+w_4\big).
+\]
+By strict triangle inequalities the parentheses exceed $K(3)$ and
+$K(1)$ respectively. Since $|xy|(|d|+|e|)\ge1$, we have $C>K_4$.
+
+\subsection{Boundary weights}
+For $D_+\le2$ the norm of the target is $K_4$. The triangle
+inequality and~\eqref{eq:weighted} suffice. For $D_+=3$ take
+$w_4=0$, $w_1=t$. Project site 4 onto $a$. Each matching now
+gives a single-site vector times a two-site tensor. For any
+$h_i\ge0$ with $h_i^2+h_j^2\le1$ for every pair in $\{1,2,3\}$,
+the test $\sum_{i\le3} h_i\ket i$ has largest singular value at
+most one across each such cut. Thus $C\ge\sum h_i w_i$.
+
+If $t\ge B$, take $(h_1,h_2,h_3)=(t,B,B)/K_4$. Otherwise take
+all three equal to $1/\sqrt2$. The latter bound is attained by
+assigning to the matching $ij|k4$ the contribution
+\[
+       \tfrac12(w_i+w_j-w_k)(\ket i+\ket j),
+       \qquad\{i,j,k\}=\{1,2,3\}.
+\]
+The coefficients are nonnegative and the products can be balanced.
+This proves Theorem~\ref{thm:four} and completes the four-site case
+of Theorem~\ref{thm:rate}.\hfill$\square$
+
+\section{Scope and further questions}\label{sec:open}
+
+Theorems~\ref{thm:rate} and~\ref{thm:scalar} concern exact equality
+of complex amplitudes. With a fixed number of colors and $S=1$, compactness
+implies that sources producing exact $W_n$ up to scale with rates
+approaching the optimum must approach the optimizer set. This gives
+no explicit modulus uniform in $n$. Determining sharp loss versus
+distance, extending the full weighted formula beyond four sites, and
+optimizing efficiency with a bounded number of auxiliary sites are
+separate problems. The discontinuity in Section~\ref{sec:four}
+warns against inferring exact boundary rates from nearby positive
+weights. The conclusions here do not imply a probability optimum in
+a physical Gaussian source model.
+
+\appendix
+\section{Integer polynomial certificates}\label{app:sos}
+
+This appendix specifies the computer-assisted proofs of
+Lemmas~\ref{lem:six} and~\ref{lem:810}. The data, two replay methods
+per size, the finite-range checker and instructions are available in
+the versioned \sourcefiles. Neither a numerical optimizer nor the
+discovery process is required.
+
+\subsection{Identities}
+Use sites $0,\ldots,n-1$ and number the unordered edges
+$0,\ldots,\binom n2-1$ in lexicographic order. Write $z_e=D_e$ and
+let $\calA$ average over all site permutations and simultaneous
+complex conjugation. For each Gram matrix $G_j$ below, $v_j$ is
+a column vector of polynomials in $z,\bar z$. The matrix is real
+symmetric positive definite with integer entries.
+
+For $Q=L_6,U_6$ respectively, \texttt{six/low.json} and
+\texttt{six/high.json} in \texttt{checks/} give
+\begin{equation}\label{eq:id6}
+ b Q=\calA\left[\sum_j v_j^*G_jv_j+
+          \sum_\ell t_\ell P(z) z_{14}\overline{z^{a_\ell}}\right].
+\end{equation}
+Here $b$ is the positive integer field \texttt{den}. Each entry
+$[a_\ell,t_\ell]$ of \texttt{ideal} specifies a list of four edges
+and a signed integer coefficient. The vectors have total degree four.
+
+For $n=8,10$ respectively \texttt{eight/eight.json} and
+\texttt{ten/compact.json} give
+\begin{equation}\label{eq:id810}
+ b Q_n=c|P|^2+\calA\left[
+ \sum_{j\le p}v_j^*G_jv_j+(\sigma-qb_{n-1})\sum_{j>p}v_j^*G_jv_j
+ \right].
+\end{equation}
+Here $p=\texttt{plain}$ and $c=\texttt{ideal}$.
+For $n=8$, $b=25\cdot\texttt{den}$. For $n=10$,
+$b=14\cdot\texttt{den}=7\,000\,000$ and $c=-395\,199\,367\,104$.
+The degrees are $m$ before the split and $m-1$ after it.
+All ideal terms vanish for $P=0$. Every permuted multiplier in
+\eqref{eq:id810} is nonnegative under the hypotheses of
+Lemma~\ref{lem:810}. These identities therefore prove the two lemmas.
+
+\begin{table}[h]
+\centering\small
+\caption{Exact verification. The last column counts labeled monomial pairs
+represented in the final orbit comparison. Each residual is zero.}
+\label{tab:ident}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Polynomial & Plain blocks & With multiplier & Positive pivots
+ & Orbits & Pairs\\\midrule
+$L_6$ &116&0&320&57&20,970\\
+$U_6$ &102&0&276&57&20,970\\
+$Q_8$ &85&47&243&69&438,445\\
+$Q_{10}$ &33&13&246&406&141,569,568\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Decoding and verification}
+Each item of \texttt{grams} supplies the vector and the lower triangle
+of its matrix in row order. The basic term $[a,b,t]$ represents
+$t z^a\bar z^b$, with repeated indices allowed. The ten-site file
+shortens each vector component by listing signed groups of sites and
+seed terms. The absolute labels in these groups are \emph{one-based}
+and disjoint. Permute within each group. For an all-negative group
+multiply the coefficient by the permutation sign. Keep each distinct
+term once, rejecting conflicting signs and intersecting seed orbits.
+Two decoders expand 501 seeds into 10,693 terms. The multiplier outside
+a square remains attached to site 9 during this decoding.
+
+For example a term from one component times the conjugate of another
+has edge lists $(a+d,b+c)$ from $(a,b),(c,d)$, with addition meaning
+sorted concatenation. Subtract the unaveraged right side of each
+identity from the left. The averaged residual vanishes exactly when
+the coefficient sum in every orbit vanishes. One can generate each
+orbit by adjacent transpositions and exchanging the lists. At ten
+sites the two sides of each product have the same degree at each
+site. Sort sites by that common degree and use permutations within
+ties. For a term carrying the multiplier, keep the last site marked
+until the factor has been multiplied in. This avoids constructing
+the full labeled expansion. Check strict positivity of the Gram
+matrices by integer elimination with exact divisions.
+
+The second polynomial replay changes how the target coefficients are obtained
+and tests positivity by rational Schur complements in reverse order.
+For example, at ten sites it enumerates ordered edge endpoints with
+labels in order of first occurrence. It counts placements of the
+powers of $b_i$ by intersecting their endpoint sets, and it fixes one
+matching by relabeling when enumerating the cofactor products.
+The two replays agree on Table~\ref{tab:ident}. The program for
+Section~\ref{sec:finite} uses separate rational bounds, not these
+polynomial files. The checks certify the stated finite identities
+and comparisons. The reductions from them to the theorems are
+mathematical arguments in the paper.
+
+\subsection{From the tangents to integer targets}
+For direct comparison with the code, use the following ordered basis
+for the six terms of~\eqref{eq:Qn}.
+\[
+ \sigma^m,\quad
+ \sigma^{m-2}\sum b_i^2,\quad \sigma^{m-3}\sum b_i^3,\quad
+ \sigma^{m-4}\sum b_i^4,\quad \sigma T,\quad \sum b_i\rho_i .
+\]
+Here the linear term has been absorbed using $\sum b_i=2\sigma$.
+The coefficient lists are
+\[
+ \begin{array}{c|rrrrrr}
+ 25Q_8 &3830&-9835&26950&-29155&-294&-24696\\[2pt]
+ Q_{10} &1807/7&-5778/7&152685/56&-200475/56&-41472/1225&-1492992/245
+ \end{array}
+\]
+The script \texttt{checks/identities.py} differentiates the rational
+function of $z$ to regenerate the two tangents and these coefficients.
+It also checks~\eqref{eq:expand} by comparing formal monomials on four
+labels. This suffices for arbitrary size because every term of that
+identity involves at most four labels.
+
+\section{A separate check of the interval cover}\label{app:binary}
+
+The file \texttt{checks/cover.txt} stores only subdivision trees.
+Starting with the rectangles of Section~\ref{sec:coverage}, read each
+tree in prefix order. A letter E or T bisects $\eta$ or $t$ at the
+midpoint and introduces the lower and upper subtrees. A period is a
+leaf. The program \texttt{checks/finite\_replay.py} reads both children
+of every split. It recomputes all 1,572 exclusions on a binary grid of
+spacing $2^{-48}$, checking each radical by integer powers.
+
+This replay forms the bound before collecting coefficients
+in~\eqref{eq:calB}. It uses the smaller root of $z+1/z=n-\gamma$
+in~\eqref{eq:shift}. For the fourth moment it allows any upper bound
+$D\ge r_1$ and any $l\ge0$. The quartic majorant of
+Section~\ref{sec:spec} gives
+\[
+ \sum r_i^4\le (D^2+2Dl+3l^2)g-2l(D+l)^2\sqrt{s-g}
+                     +ND(D+2l)l^2 .
+\]
+Finally it keeps $\gamma^2$ instead of using $\gamma^2\le g\gamma$.
+Putting $\rho=1-a$, inequalities~\eqref{eq:budget}
+and~\eqref{eq:spectral} before that relaxation imply
+\[
+ \gamma[2\rho s+\nu(1-\xi_*)-\rho\gamma]
+ \le B_0+\rho e_4+\nu[e-(s-e)\xi_*].
+\]
+Here $\xi_*\le1$ and $s-g-e\ge0$. The left side is increasing up to
+$g<s/2$. The code checks it at $s/n$ or inverts this quadratic to get
+a smaller $g$. A separate check of~\eqref{eq:smallcore} uses $d$ steps
+of $1/600$ and cuts in $\eta$ at $0.925,0.95,0.975$.
+
+\clearpage
+\section*{Availability and verification}
+The papers, their LaTeX sources, all integer certificates and the
+stand-alone verification programs are archived together in the
+\href{https://github.com/Patr1ck2005/photonic-pair-sources/releases/tag/v1.0.0}{version 1.0.0 release}.
+The command \texttt{python -I -B verify.py} from the repository root
+runs the checks with the Python standard library. The
+\paperref{CHECKS.md}{verification guide}{} describes which finite
+statements each program proves and which examples serve only as tests.
+
+\contributors
+
+\begin{thebibliography}{9}
+\small
+\bibitem{kgz}
+M. Krenn, X. Gu and A. Zeilinger.
+Quantum experiments and graphs. Multiparty states as coherent
+superpositions of perfect matchings.
+\emph{Phys. Rev. Lett.} \textbf{119}, 240403 (2017).
+\arxiv{1705.06646}.
+\bibitem{gc}
+X. Gu, L. Chen, A. Zeilinger and M. Krenn.
+Quantum experiments and graphs III. High-dimensional and multi-particle
+entanglement. \emph{Phys. Rev. A} \textbf{99}, 032338 (2019).
+\arxiv{1812.09558}.
+\bibitem{raj}
+R. Rajasekaran.
+\href{\GitR/research/w-state-design/README.md}{\emph{W-state design}},
+including \href{\GitR/notes/w-state-optimal-design-2026-09-26.md}{the
+one-root construction}, \Raj{no-ground-matching-optimum}{the support theorem} and
+\Raj{all-even-local-optimum}{local optimality}.
+Public research notes (2026), revision \texttt{ae4d76b0}.
+\bibitem{response}
+R. Rajasekaran.
+\Raj{unrestricted-response-bound}{\emph{An unrestricted W-state bound
+from scalar ground-core responses}}. Research note, 27 September 2026.
+\bibitem{rigid}
+R. Rajasekaran.
+\href{\GitR/notes/w-cofactor-rigidity-2026-09-27.md}{\emph{Rigidity of maximum
+cofactor response and W optimality near that regime}}. Research note, 27 September 2026.
+\bibitem{factor}
+R. Rajasekaran.
+\Raj{universal-factor-two}{\emph{A universal factor-two guarantee
+for exact W-state design}}. Research note, 27 September 2026.
+\bibitem{roos}
+B. Roos. New inequalities for permanents and hafnians and some
+generalizations. Theorem~2.3 and Eq.~(39). \arxiv{1906.06176}, v2 (2020).
+\bibitem{capacity}
+K. Wang and GPT-6.3 Astra (AI system).
+\paperref{capacity.pdf}{\emph{Four-qubit universality and the sharp
+ancilla count for photonic pair sources}}{.} Companion preprint (2026).
+\end{thebibliography}
+\end{document}

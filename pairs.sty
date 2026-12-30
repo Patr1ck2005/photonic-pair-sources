@@ -1,0 +1,104 @@
+% Shared typesetting for the two papers. Compile each with pdfLaTeX.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{pairs}[2026/12/31 Photonic pair sources]
+\providecommand{\DoNotLoadEpstopdf}{}
+\RequirePackage[T1]{fontenc}
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[a4paper,left=27mm,right=27mm,top=26.5mm,bottom=27mm,
+    headheight=22pt,headsep=7.5mm,footskip=12mm]{geometry}
+\RequirePackage{amsmath,amssymb,amsthm,mathtools}
+\RequirePackage[sc]{mathpazo}
+\RequirePackage[scaled=.93]{helvet}
+\RequirePackage{microtype,xcolor,booktabs,fancyhdr,enumitem,graphicx,needspace}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\RequirePackage[font=small,labelfont=bf,labelsep=period]{caption}
+\RequirePackage{titlesec}
+\RequirePackage{xurl}
+\RequirePackage[pdfencoding=auto,psdextra,bookmarksnumbered=true]{hyperref}
+\definecolor{ink}{HTML}{17334C}
+\definecolor{sea}{HTML}{006A69}
+\definecolor{ember}{HTML}{B04420}
+\definecolor{dimtext}{HTML}{455E72}
+\definecolor{mist}{HTML}{EFF6F6}
+\definecolor{linegrey}{HTML}{B5C9CD}
+\definecolor{softred}{HTML}{FCEFE7}
+\definecolor{pale}{HTML}{F2F5F9}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=sea,urlcolor=sea,
+   pdfauthor={Keren Wang and GPT-6.3 Astra (AI system)}}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\input{glyphtounicode}
+\pdfgentounicode=1
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{dimtext}\shorttitle}
+\fancyhead[R]{\sffamily\footnotesize\color{dimtext}K. Wang\enspace / \enspace GPT-6.3 Astra}
+\fancyfoot[L]{\sffamily\footnotesize\color{dimtext}Research preprint\enspace\textperiodcentered\enspace 31 December 2026}
+\fancyfoot[R]{\sffamily\small\bfseries\color{ink}\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\renewcommand{\headrule}{\hbox to \headwidth{\color{linegrey}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{firstpage}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{ink}}{\thesubsection}{.65em}{}
+\titleformat{\paragraph}[runin]{\bfseries\color{ink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt plus 3pt minus 3pt}{7pt}
+\titlespacing*{\subsection}{0pt}{11pt plus 2pt minus 2pt}{5pt}
+\titlespacing*{\paragraph}{0pt}{7pt plus 1pt}{.5em}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{1.3pt plus .3pt}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{11pt plus 2pt minus 1pt}
+\setlist{itemsep=2pt,topsep=4pt,leftmargin=1.9em}
+\linespread{1.025}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=9000
+\newtheoremstyle{pairthm}{8pt}{6pt}{\itshape}{}{\bfseries\color{ink}}{.}{.5em}{}
+\theoremstyle{pairthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\opening}[2]{%
+  \thispagestyle{firstpage}
+  \vspace*{-11pt}
+  \noindent{\sffamily\bfseries\small\color{sea}#1}\par
+  \vspace{7pt}
+  {\noindent\raggedright\color{ink}\fontsize{23.5}{27.5}\selectfont\bfseries #2\par}
+  \vspace{8pt}
+  \noindent{\large Keren Wang\quad\textperiodcentered\quad GPT-6.3 Astra\,{\small (AI system)}}\par
+  \vspace{5pt}
+  {\color{linegrey}\hrule height .65pt}\vspace{8pt}}
+\newenvironment{summary}{\begingroup\noindent\textbf{\color{sea}Abstract.}\enspace}{\par\endgroup}
+\newcommand{\contributors}{\par\medskip\noindent\textbf{Authorship and review.}
+Keren Wang selected the research direction and commissioned the study.
+GPT-6.3 Astra, an AI system, developed the arguments, wrote the manuscript and
+programs, and performed the computational checks. This preprint has not been
+peer reviewed or verified in a proof assistant. The checks come from the same
+project and do not imply independent human validation.}
+\newcommand{\CC}{\mathbb C}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\ii}{\mathrm i}
+\DeclareMathOperator{\haf}{haf}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\sourcefiles}{\href{https://github.com/Patr1ck2005/photonic-pair-sources/tree/v1.0.0}{source files and checks}}
+\newcommand{\paperref}[3]{\href{https://github.com/Patr1ck2005/photonic-pair-sources/blob/v1.0.0/#1}{#2}#3}
+\endinput

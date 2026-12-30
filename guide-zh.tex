@@ -1,0 +1,153 @@
+% Two-page reader's guide. XeLaTeX with the fonts in TeX Live.
+\documentclass[UTF8,11pt,fontset=fandol,scheme=plain,a4paper]{ctexart}
+\usepackage[a4paper,left=23mm,right=23mm,top=25mm,bottom=24mm,
+ headheight=24pt,headsep=6mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor,tikz,fancyhdr}
+\usepackage{hyperref}
+\setmainfont{TeX Gyre Pagella}
+\setsansfont{TeX Gyre Heros}
+\definecolor{ink}{HTML}{17334C}
+\definecolor{sea}{HTML}{006A69}
+\definecolor{ember}{HTML}{B04420}
+\definecolor{fog}{HTML}{EFF6F6}
+\definecolor{muted}{HTML}{455E72}
+\definecolor{rulegray}{HTML}{B5C9CD}
+\hypersetup{colorlinks=true,urlcolor=sea,linkcolor=ink,
+ pdftitle={光子成对产生，怎样精确制备 W 态？},
+ pdfauthor={Keren Wang and GPT-6.3 Astra (AI system)},
+ pdfsubject={两篇光子配对光源数学预印本的中文导读}}
+\newcommand{\rooturl}{https://github.com/Patr1ck2005/photonic-pair-sources}
+\newcommand{\repourl}{\rooturl/blob/v1.0.0}
+\newcommand{\repo}{\href{\rooturl/releases/tag/v1.0.0}{预印本与复核材料}}
+\newcommand{\reader}[2]{\href{\repourl/#1.pdf}{#2}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{muted} Keren Wang\enspace /\enspace GPT-6.3 Astra（AI 系统）}
+\fancyhead[R]{\small\color{muted}光子配对光源\enspace ·\enspace 中文导读}
+\fancyfoot[L]{\footnotesize\color{muted}2026 年 12 月 31 日\qquad \repo\quad v1.0.0}
+\fancyfoot[R]{\footnotesize\sffamily\bfseries\color{ink}\thepage\quad /\quad 2}
+\renewcommand{\headrulewidth}{.4pt}
+\renewcommand{\headrule}{\hbox to \headwidth{\color{rulegray}\leaders\hrule height .4pt\hfill}}
+\newcommand{\titleline}[1]{\par{\sffamily\bfseries\color{ink}\fontsize{21pt}{27pt}\selectfont #1\par}}
+\newcommand{\subtopic}[1]{\par\vspace{5pt}{\large\bfseries\sffamily\color{sea}#1\par}\vspace{-1pt}}
+\newcommand{\guidekey}[1]{{\bfseries\sffamily\color{ink}#1}}
+\newcommand{\takeaway}[1]{\par\begingroup\setlength{\fboxsep}{8pt}
+ \colorbox{fog}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\par\endgroup}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.8pt}
+\linespread{1.15}
+\raggedbottom
+\begin{document}
+\titleline{均匀的 W 态，为什么要选一个特殊的站？}
+
+把六个探测站排好。每次光源成对发出光子，保留每站恰好收到一个光子的事件。用白、红表示光子的两种内部状态。我们要制备的 W 态中，\guidekey{恰有一个站是红色，六个位置的复振幅完全相同}。同一结果能由几种配对产生时，先把振幅相加，再取模平方。
+
+\subtopic{同一条边，两种发法}
+不加辅助站。选一个站作根，记为 $o$。普通站之间只发白白，振幅取 $1$。连接根的边只发一红一白。下图画的是同一种配对，换了红色落点。粗线表示这次用到的三对。
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \foreach \shift/\red/\headline/\counts in {
+      0/0/{红色落在根站}/{5\times 3\times 1/\sqrt{26}},
+      8.1/1/{红色落在指定的普通站}/{1\times 3\times 5/\sqrt{26}}} {
+    \begin{scope}[shift={(\shift,0)}]
+      \node[text=ink,font=\bfseries\sffamily] at (3.8,2.04){\headline};
+      \coordinate (v0) at (3.8,0);
+      \foreach \i in {1,...,5}{
+        \coordinate (v\i) at ({3.8+1.87*cos(90+72*(\i-1))},{1.39*sin(90+72*(\i-1))});
+      }
+      \foreach \i in {0,...,4}{
+        \pgfmathtruncatemacro{\jzero}{\i+1}
+        \foreach \j in {\jzero,...,5}{\draw[rulegray,line width=.44pt](v\i)--(v\j);}
+      }
+      \draw[sea,line width=1.85pt] (v2)--(v3) (v4)--(v5);
+      \draw[ember,line width=2pt] (v0)--(v1);
+      \foreach \i/\lab in {0/o,1/1,2/2,3/3,4/4,5/5}{
+        \ifnum\red=\i
+          \node[draw=ember,circle,fill=ember,text=white,minimum size=5.8mm,inner sep=0pt] at (v\i){$\lab$};
+        \else
+          \node[draw=ink,circle,fill=white,text=ink,minimum size=5.8mm,inner sep=0pt] at (v\i){$\lab$};
+        \fi
+      }
+      \node[font=\small,text=muted] at (3.8,-1.96){$\counts=15/\sqrt{26}$};
+    \end{scope}
+  }
+  \draw[rulegray] (7.85,-2.14)--(7.85,2.22);
+\end{tikzpicture}
+\end{center}
+根可以选五个伙伴。指定的普通站想变红，就只能和根配对。两种情况下，余下四站都有三种配对。因此普通站变红的单次振幅取根的五倍，刚好补足配对数的差别。
+
+\subtopic{如果把所有边都放开，还能更亮吗？}
+设 $H$ 是输出振幅表，$S$ 是每条边上各种颜色组合的振幅模平方之和，每条边计一次。对 $n=2m$ 个站，比较归一化率 $R=\|H\|^2/S^m$，便排除了同时调大所有光源的影响。
+
+\takeaway{\guidekey{定理一}\quad 对每个偶数 $n\ge4$，即使每条边都可使用任意复振幅和额外颜色，只要输出严格为 W 态，最优源仍是上面的单根结构。除重编号、整体缩放和各站公共相位外，没有其他最优解。记 $N=n-1$，$N!!$ 为从 $1$ 到 $N$ 的奇数之积，则
+\[
+       R_{\max}=\frac{n(N!!)^2}{(mN)^m(N^2+1)} .
+       \qquad R_4=\frac1{10},\quad R_6=\frac1{65},\quad R_8=\frac9{3136}.
+\]
+\vspace{-12pt}}
+
+\subtopic{为什么相消干涉帮不上忙？}
+固定所有白白振幅。要让第 $i$ 站变红，可以选不同的伙伴。每选一个，算出其余各站全白的配对振幅。把这些振幅的模平方相加，记为 $\rho_i$。要让第 $i$ 站的红色输出振幅达到 $1$，至少要投入 $1/\rho_i$ 的源强。某站响应越弱，要补的代价就越大。
+
+六站起，证明把这些代价相加，推出最优时必有一站的白白振幅全部消失。四站要额外利用多红输出为零的条件。还有一个反常现象。四个红色位置的目标权重取 $(1,1,1,\epsilon)$，让正数 $\epsilon$ 趋于零，最优率趋于 $3/20$。把末项直接设成零，最优率却跃升到 $1/6$。
+
+{\small\color{muted}\reader{w-state}{英文主文}第 1、2 节给结论和约化，第 10 节处理四站。单根图和振幅比见
+\href{https://arxiv.org/pdf/1812.09558\#page=9}{Gu 等的图 9}。
+\href{https://github.com/rrajasek95/krenn-conjecture/tree/ae4d76b08a6d59c1f134de0b52bed2f44cb844b6/research/w-state-design}{Rajasekaran} 已给出受限最优率。本次证明涵盖所有边表。该归一化率不能直接当作含损耗实验的成功概率。\par}
+
+\newpage
+\titleline{要制备任意态，最坏要多加几个站？}
+
+换一个问题。现在允许输出是任意指定的复振幅表，只问能否精确制备，暂时不比较亮度。辅助站也必须收到一个光子，但只接受一个指定的局部结果。把每个辅助站分别投影掉，就留下目标系统的态。这里不允许对多个辅助站做联合纠缠投影。
+
+\subtopic{四个比特，三种配对就够了}
+每站有 $0,1$ 两种选择，四站就有 $16$ 个复振幅。下面每条线都可带一张 $2\times2$ 的复数表。同一种配对内的两张表相乘，三种配对按各自站号相加。
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+ \foreach \dx/\idx/\lab in {0/1/{12\,|\,34},5.15/2/{13\,|\,24},10.3/3/{14\,|\,23}}{
+  \begin{scope}[shift={(\dx,0)}]
+   \coordinate(v1)at(1.02,1.5);\coordinate(v2)at(3.38,1.5);
+   \coordinate(v3)at(3.38,0);\coordinate(v4)at(1.02,0);
+   \ifnum\idx=1
+    \draw[sea,line width=1.7pt](v1)--(v2) (v3)--(v4);
+   \else\ifnum\idx=2
+    \draw[sea,line width=1.7pt](v1)--(v3);
+    \draw[white,line width=5pt](v2)--(v4);
+    \draw[sea,line width=1.7pt](v2)--(v4);
+   \else
+    \draw[sea,line width=1.7pt](v1)--(v4) (v2)--(v3);
+   \fi\fi
+   \foreach \i in {1,...,4}{
+     \node[draw=ink,circle,fill=white,text=ink,minimum size=5.8mm,inner sep=0pt] at (v\i){$\i$};
+   }
+   \node[font=\small,text=muted] at (2.20,-.72){$\lab$};
+  \end{scope}
+ }
+ \foreach \x in {4.775,9.925}{\node[font=\Large,text=ember] at (\x,.75){$+$};}
+\end{tikzpicture}
+\end{center}
+
+\guidekey{定理二}\quad 每一张四比特振幅表都能这样写，辅助站数为零。证明先将前两站和后两站分组，从振幅表构造一个四阶线性算子。若它有四个不同的特征值，就能直接分解成图中的三项。若特征值重复，可以换一组局部基，让三激发和四激发振幅同时消失。
+
+这用到一个更一般的构造。对任意偶数 $n\ge4$，只要目标态至多有两个位置为 $1$，每一个单激发和双激发振幅都可以分别指定，也不需要辅助站。各位置之间不必对称。
+
+\subtopic{站点增加后，为什么会出现 $\sqrt{2}$？}
+
+设每站有 $d$ 个局部状态，要指定 $D=d^n$ 个复数。每对辅助站之间只有一个可调复数。加上 $k$ 个辅助站后，把各类连边都算进去，可调复数的总数仍不到 $(nd+k)^2/2$。当 $D$ 很大时，光是数自由度，就知道最坏情形至少需要约 $\sqrt{2D}$ 个辅助站。难处在于不同光源格子可能改变同一批振幅，数够了仍可能不够用。
+
+\takeaway{\guidekey{定理三}\quad 设 $\kappa_d(n)$ 是保证任意目标均可制备所需的最少辅助站数。对 $n\ge3$、$d\ge2$，当 $D=d^n$ 趋于无穷时，
+\[
+  \sqrt{2D}-nd\ \le\ \kappa_d(n)\ \le\ \sqrt{2D}+O(D^{9/20}).
+\]
+\vspace{-4pt}
+自由度计数给出的首项常数 $\sqrt2$ 确实能达到。此前已知的上界常数为 $3/2$。}
+
+新构造把每个目标振幅的地址写成四个标签，最后一个标签有两倍的取值。多出的一位记录正负号，能把交换顺序后原本混在一起的两类振幅分开。几乎所有辅助站之间的连边都能贡献独立的调节方向。
+
+证明先让所有输出恰好抵消，再看微调每一条边时，输出朝哪个方向变化。如果这些方向覆盖全部振幅，就能在零点附近产生任意足够小的目标。最后把同一站的全部光源一起放大，就能达到指定的振幅。这一步没有给出实用亮度的保证。
+
+{\small\color{muted}\reader{capacity}{英文伴文}回答了
+\href{https://github.com/Quantum-Research-Center/quantumexperiments/blob/4511b306936d345babe1363aa0d7850719d12ec3/paper/ancilla.tex\#L964-L971}{Kumar 等人所列问题}中的首项常数和四比特情形。五、六比特的确切数量仍待确定。主文的有限计算有两套精确复核。四站、一百零二站起和伴文均可手核。两篇均为未经同行评审的预印本，由 AI 系统承担推导、写作和程序复算。\par}
+\end{document}
